@@ -1110,28 +1110,52 @@ html.still {
   --gold: #edcf92;
 }
 .sky {
-  background-position: 55% 50%;
   mask-image: linear-gradient(black 84%, transparent);
 }
-.hero::before {
-  position: absolute;
-  content: "";
-  inset: 0;
-  z-index: 0;
-  mask-image: linear-gradient(black 88%, transparent);
-  background: linear-gradient(
-    90deg,
-    #080d16e6 0%,
-    #080d16db 23%,
-    #080d16bf 36%,
-    #080d1659 51%,
-    transparent 64%
-  );
-  pointer-events: none;
+@media (min-width: 761px) {
+  .hero {
+    background: radial-gradient(ellipse 50% 62% at 0% 42%, #103d48, transparent);
+  }
+  .hero.warm {
+    background: radial-gradient(ellipse 50% 62% at 0% 42%, #4a1931, transparent);
+  }
+  .sky {
+    inset-inline: 12.5% -12.5%;
+    margin-block: auto;
+    height: min(100%, 55vw);
+    background-position: 71% 50%;
+    mask-image:
+      linear-gradient(90deg, transparent, black 30%),
+      linear-gradient(transparent, black 17% 84%, transparent);
+    mask-composite: intersect;
+  }
+  .hero::before {
+    position: absolute;
+    content: "";
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 10%,
+      #080d16a6 31%,
+      #080d16e8 49%,
+      #080d16df 70%,
+      transparent 81%
+    );
+    mask-image: linear-gradient(black 88%, transparent);
+    pointer-events: none;
+  }
 }
 .intro {
   position: relative;
   padding: clamp(122px, 15svh, 172px) 0 clamp(100px, 11svh, 132px);
+}
+.intro :is(.identity, .links, .profiles, .facts) {
+  justify-content: center;
+}
+.intro p,
+.intro .facts {
+  margin-inline: auto;
+  text-align: center;
 }
 .identity {
   display: flex;
@@ -1259,7 +1283,7 @@ html.still {
   width: 29px;
 }
 .intro h1 {
-  font-size: clamp(54px, 5.3vw, 84px);
+  font-size: clamp(54px, 4.85vw, 84px);
   line-height: 1.09;
   margin: 0;
   letter-spacing: -0.059em;
@@ -1287,8 +1311,8 @@ html.still {
   font-size: clamp(16px, 1.23vw, 19px);
   line-height: 1.62;
   color: #d2dce6;
-  max-width: min(45vw, 605px);
-  text-wrap: pretty;
+  max-width: min(49vw, 620px);
+  text-wrap: balance;
   margin-top: clamp(29px, 3.9vh, 44px);
   letter-spacing: -0.01em;
   text-shadow: 0 1px 8px #020816;
@@ -1371,7 +1395,7 @@ html.still {
     min-width: 205px;
   }
   .intro h1 {
-    font-size: min(5.3vw, 9.4svh);
+    font-size: min(4.85vw, 9.4svh);
   }
   .intro p {
     margin-top: 29px;
@@ -1392,28 +1416,22 @@ html.still {
   .hero {
     min-height: 745px;
   }
-  .sky {
-    background-position: 65% 50%;
-  }
   .intro p {
-    max-width: 50vw;
+    max-width: min(51vw, 560px);
   }
   .intro .facts {
     width: 49vw;
   }
   .intro h1 {
-    font-size: 5.65vw;
+    font-size: 4.95vw;
   }
   .hanger {
     width: 19vw;
   }
 }
 @media (min-width: 761px) and (max-width: 970px) {
-  .sky {
-    background-position: 69% 50%;
-  }
   .intro p {
-    max-width: 53vw;
+    max-width: 55vw;
   }
   .intro .button {
     font-size: 14px;
@@ -1432,7 +1450,7 @@ html.still {
     width: 22px;
   }
   .hero::before {
-    background: linear-gradient(90deg, #080d16ec 16%, #080d16b3 44%, transparent 73%);
+    background: linear-gradient(90deg, transparent 8%, #080d16d9 39%, #080d16dd 72%, transparent 84%);
   }
 }
 @media (max-width: 760px) {
@@ -1444,9 +1462,6 @@ html.still {
   }
   .hero.warm {
     background: radial-gradient(ellipse 82% 38% at 8% 23%, #91394575, transparent);
-  }
-  .hero:before {
-    display: none;
   }
   .intro {
     padding: 100px 0 calc(var(--art) * 0.8);
@@ -1492,7 +1507,7 @@ html.still {
   .intro .facts {
     margin-top: 20px;
     width: 100%;
-    justify-content: space-between;
+    justify-content: space-evenly;
     gap: 10px;
     padding-top: 12px;
   }
@@ -1885,23 +1900,30 @@ main {
   pointer-events: none;
   z-index: -1;
 }
+/* The reading column stays centred. Only the river changes banks. */
 .chapter {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-  column-gap: clamp(54px, 6.5vw, 100px);
-  --slide: -36px;
+  max-width: min(65vw, 720px);
 }
-.chapter.east {
-  --slide: 36px;
+.vista,
+#skills .title,
+.contact-layout > div {
+  text-align: center;
 }
-.west .scenery {
-  order: 1;
+.journey :is(.chapter, .vista) .eyebrow,
+.contact-layout .socials {
+  justify-content: center;
 }
-.scenery {
-  height: clamp(355px, 32vw, 480px);
-  pointer-events: none;
+.journey :is(.chapter, .vista) .eyebrow::after {
+  content: "";
+  width: 36px;
+  height: 2px;
+  background: currentColor;
+}
+.contact-layout .mail-line {
+  margin-inline: auto;
+}
+#skills h2 {
+  margin-top: 12px;
 }
 #skills,
 #work,
@@ -1914,6 +1936,8 @@ main {
 }
 #skills .title,
 .vista .title {
+  flex-direction: column;
+  justify-content: center;
   margin: 12px 0 22px;
   align-items: center;
   flex-wrap: wrap;
@@ -1926,7 +1950,6 @@ main {
   text-shadow: 0 2px 12px #050917a6;
 }
 .vista {
-  width: calc(50% - clamp(27px, 3.25vw, 50px));
   margin-bottom: 28px;
 }
 .vista .textlink,
@@ -1993,8 +2016,8 @@ main {
   gap: clamp(20px, 2vw, 32px);
 }
 #work {
-  max-width: 1120px;
-  padding-top: clamp(92px, 8.5vw, 118px);
+  max-width: clamp(940px, 78vw, 1050px);
+  padding-top: clamp(76px, 7vw, 104px);
 }
 .journey #projects .project {
   background:
@@ -2011,9 +2034,6 @@ main {
     grid-column: 1/-1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  #projects .project.p1 .copy {
-    order: -1;
-  }
   #projects :is(.p0, .p1, .p2) h3 {
     font-size: clamp(34px, 3.4vw, 49px);
   }
@@ -2023,12 +2043,7 @@ main {
   }
   #projects :is(.p0, .p1, .p2) .demo {
     border-bottom: 0;
-  }
-  #projects :is(.p0, .p2) .demo {
     border-right: 1px solid var(--river-rim);
-  }
-  #projects .p1 .demo {
-    border-left: 1px solid var(--river-rim);
   }
   #projects .project:not(.p0, .p1, .p2) .demo {
     min-height: 362px;
@@ -2158,66 +2173,18 @@ main {
 #letter :is(input, textarea):focus {
   border-color: var(--green);
 }
-@media (min-width: 901px) {
-  .chapter:before {
-    position: absolute;
-    content: "";
-    width: 8px;
-    height: 8px;
-    rotate: 45deg;
-    left: 50%;
-    top: 50%;
-    translate: -50% -50%;
-    border: 1px solid var(--river-gold);
-    background: var(--river-deep);
-    box-shadow:
-      0 0 0 4px var(--river-light),
-      0 0 20px var(--river-gold);
-  }
-  .chapter:after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: calc(50% - 136px);
-    height: 272px;
-    width: 1px;
-    background: linear-gradient(
-      transparent,
-      var(--river-rim) 30%,
-      transparent 47% 53%,
-      var(--river-rim) 70%,
-      transparent
-    );
-  }
-  .chapter .reveal.waiting:not(:focus-within):not(:target) {
-    translate: var(--slide) 16px;
-  }
-}
 @media (max-width: 900px) {
   .chapter {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-  .west .scenery {
-    order: 0;
-  }
-  .scenery {
-    height: clamp(255px, 52vw, 345px);
-    width: min(88%, 520px);
-  }
-  .west .scenery,
-  .east > :not(.scenery) {
-    justify-self: end;
-  }
-  .chapter > :not(.scenery) {
-    width: min(94%, 560px);
+    max-width: 640px;
   }
   #skills,
   #work,
   #contact {
-    padding: 38px 0;
+    padding: clamp(158px, 31vw, 220px) 0 38px;
   }
-
+  #work {
+    padding-top: clamp(125px, 22vw, 170px);
+  }
   #light {
     width: 22px;
   }
@@ -2232,11 +2199,9 @@ main {
 }
 @media (max-width: 760px) {
   #work {
-    padding-top: 38px;
     max-width: 590px;
   }
   .vista {
-    width: 52%;
     margin-bottom: 24px;
   }
   .vista .title {
@@ -2247,7 +2212,8 @@ main {
     letter-spacing: 1.2px;
     gap: 7px;
   }
-  .vista .eyebrow i {
+  .vista .eyebrow i,
+  .journey .vista .eyebrow::after {
     width: 18px;
   }
   #projects .project h3 {
@@ -2258,12 +2224,10 @@ main {
   }
 }
 @media (max-width: 530px) {
-  .chapter > :not(.scenery) {
-    width: 97%;
-  }
-  .scenery {
-    height: max(190px, 52vw);
-    width: 86%;
+  .contact-layout .socials {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    column-gap: 28px;
   }
   .journey .project .copy {
     padding: 20px;
