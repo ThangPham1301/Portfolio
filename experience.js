@@ -438,25 +438,21 @@ function mountPainting() {
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     const first = hero.getBoundingClientRect();
     edge = first.bottom + scrollY - Math.min(155, first.height * 0.165);
-    // Anchor scenery outside the reading column. Smaller screens use the space above each title.
-    const narrow = w <= 900;
+    // The river spans the whole portfolio. No scene depends on an individual project.
+    const landscape = (selector, name) => {
+      const r = $(selector).getBoundingClientRect();
+      return {
+        view: name,
+        x: r.left + r.width / 2,
+        y: r.top + scrollY + r.height * 0.58,
+        width: r.width,
+      };
+    };
     const gallery = $("#projects").getBoundingClientRect();
     const start = gallery.top + scrollY;
     const gutter = gallery.left;
-    const landscape = (selector, view, right) => {
-      const r = $(selector).getBoundingClientRect();
-      const bridge = view === "bridge";
-      const width = narrow
-        ? Math.min(420, w * 0.69)
-        : Math.min(510, bridge ? w * 0.31 : r.left * 1.14);
-      const inset = narrow ? width * 0.54 : bridge ? w * 0.19 : r.left / 2;
-      return {
-        view,
-        width,
-        x: right ? w - inset : inset,
-        y: r.top + scrollY + (narrow ? -width * 0.22 : bridge ? r.height * 0.77 : r.height * 0.48),
-      };
-    };
+    const narrow = w <= 760;
+    const bridgeWidth = Math.min(gallery.width * 0.48, 530);
     const lateral = Math.min(410, Math.max(185, gutter * 1.62));
     const inset = Math.max(gutter * 0.5, Math.min(62, w * 0.095));
     const bends = ["lotus", "mountains", "boats", "covered", "incense"].map((view, i) => ({
@@ -467,10 +463,15 @@ function mountPainting() {
       background: true,
     }));
     stops = [
-      landscape(".skill-copy", "gate", false),
-      landscape(".vista", "bridge", true),
+      landscape("#skills .scenery", "gate"),
+      {
+        view: "bridge",
+        x: w - gutter - bridgeWidth * 0.46,
+        y: start - bridgeWidth * 0.14 - (narrow ? 20 : 10),
+        width: bridgeWidth,
+      },
       ...bends,
-      landscape(".contact-layout", "river", true),
+      landscape("#contact .scenery", "river"),
     ];
     schedule();
   }
