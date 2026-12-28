@@ -135,7 +135,7 @@ function onRender() {
   observer?.disconnect();
   if (observer && !still) {
     const blocks = document.querySelectorAll(
-      "#work>.title,.project,.about-layout>*,#skills .title,.capability,.contact-layout>*,.study-block,.pager",
+      "#work>.title,.project,#skills .title,.capability,.contact-layout>*,.study-block,.pager",
     );
     for (const el of blocks) {
       if (!el.classList.contains("reveal") && el.getBoundingClientRect().top > innerHeight * 0.96)
@@ -313,7 +313,7 @@ function river(c, w, h, time, m) {
   c.fillStyle = "#fff4b5";
   const mobile = innerWidth <= 760;
   for (const [i, [u, v, z, k]] of motes.entries()) {
-    const x = (mobile ? u : 0.37 + 0.63 * u) * w + Math.sin(k + time * 0.5) * 12 + 32 * m.x * z;
+    const x = (mobile ? u : 0.53 + 0.47 * u) * w + Math.sin(k + time * 0.5) * 12 + 32 * m.x * z;
     const water = i % 3 === 0;
     const y =
       (water ? 0.69 + v * 0.14 : 0.1 + v * 0.55) * h + Math.cos(k + time * 0.75) * 8 + 18 * m.y * z;

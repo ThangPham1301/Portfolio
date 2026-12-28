@@ -6,8 +6,8 @@ const projects = [
     role: "Full-stack",
     stack: ["Flutter", "React", "FastAPI", "Supabase"],
     brief: [
-      "A streetwear store on mobile and web. I worked on the Flutter app and the pricing rules that keep checkout and refunds consistent.",
-      "Hệ thống bán thời trang trên web và di động. Mình phát triển ứng dụng Flutter và xử lý quy tắc tính tiền để số tiền hoàn khớp với số tiền khách đã trả.",
+      "I worked on INNOIR’s Flutter app for shoppers and staff. I also updated the API to refund the amount paid for each returned item, even when shoppers used several vouchers.",
+      "Mình phát triển ứng dụng Flutter cho khách hàng và nhân viên INNOIR. Mình cũng điều chỉnh API để khách được hoàn đúng số tiền đã trả cho từng món, kể cả khi dùng nhiều mã giảm giá.",
     ],
     work: [
       [
