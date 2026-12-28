@@ -162,12 +162,12 @@ const Hue = (() => {
       }
     });
   }
-  function fleet(w, y, h, t) {
+  function fleet(w, y, h, t, distance) {
     for (let i = 0; i < 23; i++) {
       const [u, v, z, k] = specks[i + 41],
         s = 0.25 + v * 0.75;
       lamp(
-        ((u * w + sin(k + t * 0.31) * 12 + w + t * 4) % (w + 30)) - 15,
+        wrap(u * w + sin(k + t * 0.31) * 12 + w + t * 4 + distance * (0.14 + 0.2 * v), w + 30) - 15,
         y + h * (0.1 + v * 0.8) + 2 * sin(t + k),
         s * (w > 700 ? 1.12 : 0.82),
         t + k,
@@ -175,9 +175,11 @@ const Hue = (() => {
     }
   }
   // Position the reflections, arches and lanterns in the coordinate space of hue.svg.
-  function riverLights(ctx, t, mouse, moving, width) {
+  function riverLights(ctx, t, mouse, moving, width, flow, dusk) {
     c = ctx;
     const mobile = width <= 760;
+    const strength = Math.abs(flow.speed);
+    const tide = flow.distance * 0.035;
     const pulse = 0.5 + 0.5 * sin(t * 1.5);
     c.globalCompositeOperation = "lighter";
     c.globalAlpha = 0.32 + pulse * 0.22;
@@ -194,7 +196,7 @@ const Hue = (() => {
         dot(a, 523, 2.2, "#fff1b3");
         for (let k = 0; k < 7; k++)
           rect(
-            a - 4 + (3 + k) * sin(t * 2.7 + j + k),
+            a - 4 + (3 + k + 5 * strength) * sin(t * 2.7 + j + k + tide),
             557 + k * 5,
             5 + 4 * cos(k + t),
             1.6,
@@ -205,20 +207,21 @@ const Hue = (() => {
     // Shimmer tapers away from the centre of the moon's reflection.
     for (let i = 0; i < 125; i++) {
       const [u, v, z, k] = specks[i];
-      const x = 1135 + (u - 0.5) * (105 + v * 310) + 12 * sin(k + 2 * t);
+      const x = 1135 + (u - 0.5) * (105 + v * 310) + (12 + strength * 13) * sin(k + 2 * t + tide);
       c.globalAlpha = (1 - v) * (0.38 + 0.34 * sin(k + 3.2 * t));
-      rect(x, 555 + 174 * v + 2 * cos(k + t), 5 + z * 29, 0.7 + z * 1.6, "#ffe7a2");
+      rect(x, 555 + 174 * v + 2 * cos(k + t + tide), 5 + z * (29 + strength * 22), 0.7 + z * 1.6, "#ffe7a2");
     }
     c.globalAlpha = 1;
     c.globalCompositeOperation = "source-over";
+    ripples(flow, true, dusk ? "#ffda97" : "#b0fff1");
     // Offset the rows so that the boat and its silhouette remain clear.
     for (const [i, [x, y, s]] of lanterns.entries()) {
       if (mobile && x > 1200 && y > 675) continue;
       if (!mobile && (x < 800 || (width < 1230 && x < 910))) continue;
       const phase = i * 2.4;
       const size = s * (mobile ? 1.38 : 1);
-      const drift = 23 * sin(t * 0.43 + phase) + mouse.x * 36 * s;
-      const bob = 3 * sin(t * 1.7 + phase) + mouse.y * 8 * s;
+      const drift = 23 * sin(t * 0.43 + phase) + mouse.x * 36 * s + flow.speed * 23 * s;
+      const bob = 3 * sin(t * 1.7 + phase + tide) + mouse.y * 8 * s + 10 * flow.speed;
       const a = x + drift,
         b = y + bob;
       glow(a, b - 7 * size, (44 + 6 * sin(t * 2.6 + phase)) * size, "#ff962f6b");
@@ -526,8 +529,104 @@ const Hue = (() => {
       lamp((u - 0.5) * 562 + 10 * sin(k + t * 0.28), 22 + v * 73, 0.4 + z * 0.8, t + k);
     }
   }
+  const wrap = (n, length) => n - length * Math.floor(n / length);
+  function ripples(flow, inHero, light, onWater) {
+    for (const ring of flow.rings) {
+      if (ring.inHero !== inHero || (onWater && !onWater(ring.y))) continue;
+      const age = (flow.last - ring.start) / 1100;
+      c.strokeStyle = light;
+      for (let i = 0; i < 3; i++) {
+        const p = age - i * 0.14;
+        if (p <= 0) continue;
+        const radius = 5 + 94 * (1 - (1 - p) ** 2);
+        c.globalAlpha = 0.82 * (1 - age) ** 1.35;
+        c.lineWidth = 1.6 - p;
+        c.beginPath();
+        c.ellipse(ring.x, ring.y, radius, radius * 0.31, 0, 0, tau);
+        c.stroke();
+      }
+    }
+    c.globalAlpha = 1;
+  }
+  // Sample only the visible stretch. Each layer moves at a different speed,
+  // with stable positions in the document even when the visitor reverses.
+  function surface(flow, t, w, top, h, course, onWater, waterLight, shine, gold) {
+    const strength = Math.abs(flow.speed);
+    const compact = w <= 760;
+    const span = 320;
+    c.lineCap = "round";
+    for (let layer = 0; layer < 3; layer++) {
+      const drift = (t * 9 + flow.distance) * (0.45 + 0.34 * layer);
+      const start = Math.floor((top - 110 - drift) / span);
+      const end = Math.floor((top + h + 110 - drift) / span);
+      for (let row = start; row <= end; row++) {
+        const base = row * span + drift;
+        const index = wrap(row * 47 + layer * 101, specks.length);
+        const count = compact ? 18 : 32;
+        // Long, paired filaments trace the bends under the shorter highlights.
+        const startY = base + 130 * specks[index][1];
+        const length = 145 + strength * 125;
+        const laneX = (layer - 1) * w * 0.158;
+        for (let strand = 0; strand < 2; strand++) {
+          c.beginPath();
+          for (let i = 0; i <= 18; i++) {
+            const y = startY + length * i / 18;
+            const x = course(y) + laneX + 17 * sin(y * 0.023 + layer + t * 0.42);
+            c.lineTo(x + strand * (7 + 4 * sin(i / 3)), y);
+          }
+          c.strokeStyle = strand ? shine : waterLight;
+          c.globalAlpha = (0.12 + strength * 0.3) * onWater(startY + length / 2);
+          c.lineWidth = strand ? 0.9 : 2.4;
+          c.stroke();
+        }
+        for (let j = 0; j < count; j++) {
+          const [u, v, z, phase] = specks[(index + j) % specks.length];
+          const y = base + v * span;
+          if (y < top - 100 || y > top + h + 100) continue;
+          const lane = (u - 0.5) * w * 0.54;
+          const center = course(y);
+          const x = center + lane + 8 * sin(phase + t * 0.64);
+          const light = j % 5 === 0 ? gold : j % 3 ? waterLight : shine;
+          const pulse = 0.65 + 0.35 * sin(phase + t * 1.7);
+          c.globalAlpha = onWater(y) * pulse * (0.28 + 0.18 * strength + 0.14 * z);
+          if (j % 6 === 0) {
+            const len = (12 + 24 * z + 52 * strength) * (compact ? 0.68 : 1);
+            const dx = course(y + len) - center + 32 * sin(phase);
+            const bend = dx * 0.5 + 19 * sin(phase + y / 110);
+            c.beginPath();
+            c.moveTo(x, y);
+            c.quadraticCurveTo(x + bend, y + len * 0.5, x + dx, y + len);
+            c.quadraticCurveTo(x + bend + 2.5 + 2 * strength, y + len * 0.5, x, y);
+            c.fillStyle = light;
+            c.fill();
+          } else {
+            const len = (3 + z * 23) * (1 + strength * 0.65);
+            rect(x, y, len, 0.7 + z * 0.8, light);
+            if (z > 0.83) rect(x + len * 0.4, y + 3.8, len * 0.44, 0.9, light);
+          }
+        }
+        c.globalAlpha = 1;
+        const [u, v, z, phase] = specks[index];
+        const y = base + v * span;
+        if (y < top - 48 || y > top + h + 48) continue;
+        const x = course(y) + (u - 0.5) * w * 0.4 + 12 * sin(phase + t * 0.42);
+        const size = (compact ? 0.68 : 0.9) * (0.68 + z * 0.46) * onWater(y);
+        if (size < 0.05) continue;
+        if (layer === 1 || (layer === 0 && row % 2 === 0)) {
+          lamp(x, y, size, t + phase);
+        } else {
+          at(x, y, size, () => {
+            path("M-10 0Q-3 -6 10 -2Q3 6 -10 0Z", "#f796a9e8");
+            path("M-9 0Q0 2 10 -2Q-1 6 -9 0", "#ffdec6");
+          }, 0.42 * sin(t + phase + y / 60));
+          rect(x - 6, y + 5, 11, 1, "#ffb8b874");
+        }
+      }
+    }
+    ripples(flow, false, shine, onWater);
+  }
   // Interpolate the sky, ridgelines, river light and reflections together.
-  function painting(ctx, w, h, t, top, stops, moving, dusk) {
+  function painting(ctx, w, h, t, top, stops, moving, dusk, flow) {
     c = ctx;
     const mix = palette(dusk);
     const y0 = Math.max(0, top - 160),
@@ -578,6 +677,9 @@ const Hue = (() => {
       side *
         (w * (0.266 + 0.052 * sin(y / 164) + 0.018 * cos(y / 64)) + 4 * sin(y / 13) + 2 * cos(y / 5));
     const water = mix("#3da99c", "#e06755");
+    const shine = mix("#c7fff7", "#ffd4af");
+    const strength = Math.abs(flow.speed);
+    const tide = flow.distance * 0.035;
     c.save();
     c.beginPath();
     const start = Math.floor(y0 / 5) * 5,
@@ -585,24 +687,30 @@ const Hue = (() => {
     for (let y = start; y <= finish; y += 5) c.lineTo(bank(y, -1), y);
     for (let y = finish; y >= start; y -= 5) c.lineTo(bank(y, 1), y);
     c.closePath();
-    c.fillStyle = water + "28";
+    c.fillStyle = water + "36";
     c.strokeStyle = glowColor + "21";
     c.lineWidth = 1.5;
     c.fill();
     c.stroke();
     c.clip();
-    for (let row = Math.floor(y0 / 280); row <= Math.ceil(y1 / 280); row++) {
-      for (let j = 0; j < 140; j++) {
-        const [u, v, z, k] = specks[(j + row * 37) % specks.length],
-          d = row * 280 + 280 * v;
-        rect(w * u + sin(k + t * 0.7) * 8, d, 4 + z * 34, 0.6 + z * 0.6, glowColor + "32");
-        if (j % 3 === 0) {
-          c.globalAlpha = 0.23 + 0.17 * cos(k + t * 2.1);
-          rect(course(d) + (u - 0.5) * w * 0.115 + 5 * sin(t + k), d, 4 + z * 22, 0.9, glint);
-          c.globalAlpha = 1;
-        }
-      }
+    // Each scene has a small patch of sky above its own waterline.
+    const shores = [];
+    for (const { y, width } of stops) {
+      if (y < top - 150 || y > top + h + 580) continue;
+      const s = Math.min(1.14, width / 610);
+      const line = y - parallax(y, 17) * s;
+      shores.push([line - 420 * s, line]);
     }
+    function onWater(y) {
+      let visibility = clamp((y - first) / 65);
+      for (let i = 0; i < shores.length; i++) {
+        const shore = shores[i];
+        if (y < shore[0] - 100 || y > shore[1] + 65) continue;
+        visibility = Math.min(visibility, Math.max(0, (shore[0] - y) / 100, (y - shore[1]) / 65));
+      }
+      return visibility;
+    }
+    surface(flow, t, w, top, h, course, onWater, glowColor, shine, glint);
     c.restore();
     for (const [i, stop] of stops.entries()) {
       const { x, y, view, width } = stop;
@@ -667,9 +775,19 @@ const Hue = (() => {
         for (let j = 0; j < 114; j++) {
           const [u, v, z, k] = specks[j + 43];
           c.globalAlpha = (0.38 + sin(k + t * 1.85) * 0.24) * (1 - v);
-          rect((u - 0.5) * 560 + 6 * sin(k + t), v * 128, 5 + z * 39, 1 + z, glint);
+          rect((u - 0.5) * 560 + 6 * sin(k + t + tide), v * 128, 5 + z * (39 + 24 * strength), 1 + z, glint);
         }
         c.globalAlpha = 1;
+        if (["bridge", "mountains", "boats", "river"].includes(view)) {
+          const a = view === "river" ? -86 : view === "boats" ? 150 : view === "mountains" ? -124 : 86;
+          for (let j = 0; j < 42; j++) {
+            const [u, v, z, k] = specks[j + 120];
+            const x = a + (u - 0.5) * (30 + 145 * v) + 8 * sin(k + t * 2 + tide);
+            c.globalAlpha = (1 - v) * (0.44 + 0.3 * sin(k + t * 2.3 + tide));
+            rect(x - 8, 5 + v * 168, 5 + z * (27 + 22 * strength), 1.8, shine);
+          }
+          c.globalAlpha = 1;
+        }
         if (view === "gate") {
           shore(-252, -4, 0.59, -1);
           shore(252, -4, 0.59, 1);
@@ -686,7 +804,7 @@ const Hue = (() => {
         } else if (view === "bridge") {
           shore(-268, -18, 0.68, -1);
           shore(268, -18, 0.68, 1);
-          bridge(-268, -18, 536, t);
+          bridge(-268, -18, 536, t + tide * 0.35);
           boat(84 + 36 * sin(t * 0.22), 50, 1.05, t);
           for (let n = 0; n < 6; n++) lamp(-188 + n * 36, 33 + sin(n) * 17, 0.48 + n * 0.054, t + n);
         } else if (view === "lotus") {
@@ -729,7 +847,7 @@ const Hue = (() => {
           boat(-111 + sin(t * 0.25) * 14, 18, 0.95, t);
           c.save();
           c.translate(-262, 0);
-          fleet(524, 10, 91, t);
+          fleet(524, 10, 91, t, flow.distance);
           c.restore();
         }
       });

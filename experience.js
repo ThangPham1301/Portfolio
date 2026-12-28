@@ -380,6 +380,45 @@ function previewTransition(event, other) {
 }
 addEventListener("pageswap", (e) => previewTransition(e, e.activation?.entry));
 addEventListener("pagereveal", (e) => previewTransition(e, window.navigation?.activation?.from));
+// Both stretches of the river sample the same current. Integrate in seconds,
+// so a wheel step carries the water the same distance at any refresh rate.
+const current = {
+  speed: 0,
+  distance: 0,
+  last: 0,
+  top: 0,
+  rings: [],
+  update(now) {
+    if (this.last === now) return this;
+    const dt = Math.max(0, (now - this.last) / 1000);
+    const dy = scrollY - this.top;
+    if (!this.last || still || opening || document.hidden) {
+      this.speed = 0;
+      this.rings.length = 0;
+    } else {
+      const decay = Math.exp(-dt / 0.19);
+      this.distance += this.speed * 66 * (1 - decay);
+      this.speed = Math.max(-1, Math.min(1, this.speed * decay + dy / 320));
+      if (Math.abs(this.speed) < 0.001) this.speed = 0;
+      while (this.rings.length && now - this.rings[0].start > 1100) this.rings.shift();
+    }
+    this.top = scrollY;
+    this.last = now;
+    return this;
+  },
+  ripple(x, y, inHero) {
+    if (still || opening || !precise.matches) return;
+    const now = performance.now();
+    const last = this.rings.at(-1);
+    if (last && (now - last.start < 130 || Math.hypot(x - last.x, y - last.y) < 24)) return;
+    if (this.rings.length >= 6) this.rings.shift();
+    this.rings.push({ x, y, start: now, inHero });
+  },
+};
+document.addEventListener("visibilitychange", () => {
+  current.last = 0;
+  current.rings.length = 0;
+});
 // Align the moving lights with the 1600 × 820 landscape even when CSS crops it.
 function mountRiver() {
   const canvas = $("#river");
@@ -402,6 +441,9 @@ function mountRiver() {
       const r = canvas.getBoundingClientRect();
       mouse.dx = (e.clientX - r.left) / r.width - 0.5;
       mouse.dy = (e.clientY - r.top) / r.height - 0.5;
+      const y = (e.clientY - r.top - top) / scale;
+      if (y > 552 && y < 770 && !e.target.closest("a, button, .facts"))
+        current.ripple((e.clientX - r.left - left) / scale, y, true);
     },
     { passive: true },
   );
@@ -420,7 +462,7 @@ function mountRiver() {
       ctx.save();
       ctx.translate(left, top);
       ctx.scale(scale, scale);
-      Hue.riverLights(ctx, time, mouse, !still, w);
+      Hue.riverLights(ctx, time, mouse, !still, w, current.update(now), Number(warm));
       ctx.restore();
     }
     if (!still) tick = requestAnimationFrame(draw);
@@ -452,6 +494,12 @@ function mountPainting() {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   let mix = Number(warm);
+  // Keep a small painted margin. Fast displays can move the existing canvas
+  // with the document between draws instead of rebuilding the whole scene.
+  const margin = 48;
+  canvas.style.top = -margin + "px";
+  canvas.style.height = `calc(100% + ${2 * margin}px)`;
+  let paintedAt = NaN;
   let w = 0,
     h = 0,
     edge,
@@ -462,13 +510,18 @@ function mountPainting() {
     timer = 0;
   function measure() {
     const view = canvas.getBoundingClientRect();
-    const scale = Math.min(devicePixelRatio, 1.35, 1900 / Math.max(view.width, 1));
+    if (!view.width || !view.height) return;
+    const budget = view.width <= 760 ? 900000 : 1750000;
+    const scale = Math.min(devicePixelRatio, 1.5, Math.sqrt(budget / (view.width * view.height)));
     w = view.width;
     h = view.height;
-    if (!w || !h) return;
-    canvas.width = Math.round(w * scale);
-    canvas.height = Math.round(h * scale);
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const width = Math.round(w * scale), height = Math.round(h * scale);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    ctx.setTransform(width / w, 0, 0, height / h, 0, 0);
+    paintedAt = NaN;
     const first = hero.getBoundingClientRect();
     edge = first.bottom + scrollY - Math.min(155, first.height * 0.165);
     // The river spans the whole portfolio. No scene depends on an individual project.
@@ -515,7 +568,15 @@ function mountPainting() {
   function paint(now) {
     frameId = 0;
     if (!stops.length || document.hidden) return;
-    const y = scrollY;
+    const y = scrollY - margin;
+    const flow = current.update(now);
+    if (!still && now - last < 12 && Math.abs(paintedAt - y) < margin) {
+      canvas.style.transform = `translateY(${paintedAt - y}px)`;
+      schedule();
+      return;
+    }
+    canvas.style.transform = "";
+    paintedAt = y;
     const dt = Math.min(0.09, (now - last) / 1000);
     if (!still) time += dt;
     if (still || !last) mix = Number(warm);
@@ -523,7 +584,7 @@ function mountPainting() {
     last = now;
     ctx.clearRect(0, 0, w, h);
     if (y + h <= edge) return;
-    Hue.painting(ctx, w, h, time, y, stops, !still, mix * mix * (3 - 2 * mix));
+    Hue.painting(ctx, w, h, time, y, stops, !still, mix * mix * (3 - 2 * mix), flow);
     if (y < edge + 145) {
       const fade = ctx.createLinearGradient(0, edge - y, 0, edge - y + 145);
       fade.addColorStop(0, "transparent");
@@ -533,8 +594,16 @@ function mountPainting() {
       ctx.fillRect(0, 0, w, h);
       ctx.globalCompositeOperation = "source-over";
     }
-    if (!still && !opening) timer = setTimeout(schedule, mix !== Number(warm) ? 16 : 58);
+    if (!still && !opening) {
+      if (Math.abs(flow.speed) > 0.08 || flow.rings.length) schedule();
+      else timer = setTimeout(schedule, mix !== Number(warm) || flow.speed ? 24 : 54);
+    }
   }
+  addEventListener("pointermove", (event) => {
+    if (still || opening || event.pointerType !== "mouse" || event.pageY < edge) return;
+    if (event.target.closest("header, a, button, .project, .work-habits, .contact-layout, .hero")) return;
+    current.ripple(event.clientX, event.pageY, false);
+  }, { passive: true });
   const observer = new ResizeObserver(measure);
   for (const el of [canvas, hero, $("#skills"), $("#projects"), $("#contact")])
     observer.observe(el);

@@ -2147,8 +2147,7 @@ main {
 .journey #projects .project {
   background:
     linear-gradient(130deg, var(--river-sheen), transparent 65%),
-    color-mix(in srgb, var(--river-panel) 82%, transparent);
-  backdrop-filter: blur(9px) saturate(0.88);
+    color-mix(in srgb, var(--river-panel) 94%, transparent);
 }
 .journey .innoir:before {
   inset: 0;
@@ -2215,7 +2214,6 @@ main {
   box-shadow:
     0 20px 64px #0209123b,
     inset 0 1px #ffffff0c;
-  backdrop-filter: blur(10px);
 }
 .journey :is(.project, .capability, #letter):is(:hover, :focus-within, :target) {
   border-color: var(--green);
@@ -2262,6 +2260,9 @@ main {
   margin: 0;
 }
 .journey .project .demo {
+  /* Isolate the interactive preview from the moving river underneath. */
+  contain: paint;
+  transform: translateZ(0);
   background:
     radial-gradient(ellipse at 50% 20%, var(--river-sheen), transparent 72%),
     linear-gradient(160deg, var(--river-sheen), var(--river-deep));
@@ -2296,6 +2297,7 @@ main {
   font-size: clamp(37px, 3.55vw, 56px);
 }
 #letter {
+  backdrop-filter: blur(10px);
   padding: clamp(20px, 2vw, 32px);
   text-shadow: none;
 }

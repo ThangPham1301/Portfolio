@@ -12,6 +12,8 @@ The cord, frame and tassel share a physics simulation in pendant.js. The moonlig
 
 The gallery opens with three full-width projects, followed by a two-column grid. It stacks on small screens. The river is a continuous decorative background. Its route is measured across the gallery in experience.js, independently of individual project cards. Use the sun or moon in the header to switch the lighting and the T monogram while scrolling.
 
+Scroll in either direction to move the reflections, lanterns and lotus petals. The current eases back to a slow drift when scrolling stops. Moving the mouse over water creates ripples. The canvas reuses a small painted margin between frames and limits pixel density on large and high-resolution screens. Reduced motion disables drift and ripples.
+
 The introduction plays on new visits and reloads. It counts three seconds of visible tab time. Returning from a case study, history navigation and reduced motion skip the opening. Press Escape to skip it or [open the intro directly](https://pham-nhat-thang.vercel.app/?intro=1).
 
 The intro and the hero share the landscape in assets/hue.svg. Before starting the three-second clock, experience.js waits up to 1.6 seconds for the first paint, images and fonts. CSS keyframes pull the view back and reveal the portrait while the lights and floating lanterns on the river canvas keep moving. The lighting settles on the visitor’s saved setting before the text appears.
