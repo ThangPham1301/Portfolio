@@ -1544,50 +1544,126 @@ html.still {
   overflow: hidden;
   animation: film var(--duration) linear both;
 }
-/* The film contains only titles and mist. The river belongs to the page throughout. */
+/* Run the camera, lighting and content reveal on one visible-time clock.
+   The original entrance animations are only needed on visits without the film. */
+.has-film .intro > *:not(.identity),
+.has-film .identity .eyebrow,
+.has-film .intro h1 > *,
+.has-film .hanger {
+  animation: none;
+}
+.in-film {
+  --film-state: paused;
+  --film-timing: var(--duration) cubic-bezier(0.333, 0, 0.667, 1) both var(--film-state);
+}
+.in-film.playing-film {
+  --film-state: running;
+}
 .in-film .hero {
   overflow: visible;
 }
 .in-film .sky {
   transform-origin: 100% 39.5%;
   will-change: transform;
+  animation: pan-view var(--film-timing);
 }
-.in-film .sky::before {
-  opacity: calc(var(--dusk, 0) * 0.94);
+.in-film .sky.away {
+  --last-view: var(--middle-view);
+  --last-opacity: 0;
+}
+@keyframes pan-view {
+  from {
+    transform: var(--first-view);
+  }
+  48% {
+    transform: var(--middle-view);
+    opacity: 1;
+  }
+  98%, to {
+    transform: var(--last-view, translate3d(0, 0, 0) scale(1));
+    opacity: var(--last-opacity, 1);
+  }
+}
+.in-film .sky::before,
+.in-film .sky::after {
+  --dusk-strength: 0.94;
   transition: none;
+  animation: moonlight var(--film-timing);
+}
+.in-film .sky::after {
+  --dusk-strength: 0.68;
+}
+.in-film .warm .sky::before,
+.in-film .warm .sky::after {
+  animation-name: sunset-light;
 }
 .in-film .twilight {
   position: absolute;
   inset: 0;
   mix-blend-mode: color;
   background: linear-gradient(#323267 8%, #8f61a3 34%, #ff9673 54%, #583d83 82%);
-  opacity: var(--twilight, 0);
+  animation: twilight var(--film-timing);
+}
+@keyframes moonlight {
+  0%, 23% { opacity: var(--dusk-strength); }
+  67%, 100% { opacity: 0; }
+}
+@keyframes sunset-light {
+  0%, 23% { opacity: 0; }
+  67%, 100% { opacity: var(--dusk-strength); }
+}
+@keyframes twilight {
+  0%, 23%, 67%, 100% { opacity: 0; }
+  45% { opacity: 1; }
+}
+.in-film :is(body > header, .hero-foot, .journey > :not(.hero)),
+.in-film .hero::before {
+  animation: film-reveal var(--film-timing);
+}
+.in-film .hero::before {
   will-change: opacity;
 }
-.in-film .sky::after {
-  opacity: calc(var(--dusk, 0) * 0.68);
-  transition: none;
-}
-.in-film :is(body > header, .intro, .hero-foot, .journey > :not(.hero)),
-.in-film .hero::before {
-  opacity: var(--reveal, 0);
-}
 .in-film .intro {
-  translate: 0 calc((1 - var(--reveal, 0)) * 16px);
+  /* Keep the portrait in a painted layer before the reveal. */
+  --initial-opacity: 0.002;
+  will-change: opacity, transform;
+  animation: film-reveal var(--film-timing), film-rise var(--film-timing);
+}
+@keyframes film-reveal {
+  0%, 72% { opacity: var(--initial-opacity, 0); }
+  99%, 100% { opacity: 1; }
+}
+@keyframes film-rise {
+  0%, 72% { transform: translate3d(0, 16px, 0); }
+  99%, 100% { transform: none; }
 }
 @media (max-width: 760px) {
   .in-film .sky {
     transform-origin: 58% 39.5%;
+    animation-name: pan-mobile;
+  }
+  @keyframes pan-mobile {
+    from { transform: var(--first-view); }
+    48% { transform: var(--middle-view); opacity: 1; }
+    91%, to {
+      transform: var(--last-view, translate3d(0, 0, 0) scale(1));
+      opacity: var(--last-opacity, 1);
+    }
   }
   .in-film .sky::after {
-    opacity: 0;
+    --dusk-strength: 0;
   }
   .in-film .intro .facts {
-    opacity: clamp(0, calc(var(--reveal) * 2.5 - 1.5), 1);
+    animation: film-facts var(--film-timing);
+  }
+  @keyframes film-facts {
+    0%, 87% { opacity: 0; }
+    99%, 100% { opacity: 1; }
   }
 }
 .overture.paused,
 .overture.paused:before,
+.overture.paused:after,
 .overture.paused * {
   animation-play-state: paused;
 }
@@ -1599,6 +1675,13 @@ html.still {
   background:
     radial-gradient(ellipse 70% 85% at 60% 60%, transparent 33%, #050d18ac),
     linear-gradient(90deg, #070e1b9c, transparent 55%);
+}
+.overture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #070f19;
   animation: mist var(--duration) ease both;
 }
 .overture i {
@@ -1691,11 +1774,11 @@ html.still {
 }
 @keyframes mist {
   0% {
-    background-color: #070f19;
+    opacity: 1;
   }
   21%,
   100% {
-    background-color: transparent;
+    opacity: 0;
   }
 }
 @media (max-aspect-ratio: 21/20) {

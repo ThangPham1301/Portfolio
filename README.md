@@ -14,7 +14,7 @@ The gallery opens with three full-width projects, followed by a two-column grid.
 
 The introduction plays on new visits and reloads. It counts three seconds of visible tab time. Returning from a case study, history navigation and reduced motion skip the opening. Press Escape to skip it or [open the intro directly](https://pham-nhat-thang.vercel.app/?intro=1).
 
-The intro and the hero use the same landscape in assets/hue.svg. The lights and floating lanterns on the river canvas keep moving while experience.js pulls the view back and reveals the portrait. The lighting settles on the visitor’s saved setting before the text appears.
+The intro and the hero share the landscape in assets/hue.svg. Before starting the three-second clock, experience.js waits up to 1.6 seconds for the first paint, images and fonts. CSS keyframes pull the view back and reveal the portrait while the lights and floating lanterns on the river canvas keep moving. The lighting settles on the visitor’s saved setting before the text appears.
 
 - Edit the introduction and contact links in index.html. The default text is English. Vietnamese translations use data-vi.
 - Edit the skill cards and interactive project diagrams in architecture.js. The technology rail uses the icons in app.js.

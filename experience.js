@@ -67,44 +67,66 @@ let animation, expiry, autoDismiss;
 const sky = $(".sky");
 const narrowSky = matchMedia("(max-width: 760px)");
 
-// Pan the live hero itself. Its layout box stays put, even during the camera move.
-function frameOpening(p) {
-  const step = (from, to) => {
-    const n = Math.min(1, Math.max(0, (p - from) / (to - from)));
-    return n * n * (3 - 2 * n);
-  };
+// Measure only on layout changes. The compositor moves the same landscape
+// throughout the opening and lands on the untransformed hero.
+function positionOpening() {
+  if (!opening) return;
   const h = opening.clientHeight;
   const top = hero.getBoundingClientRect().top + sky.offsetTop;
   const height = sky.offsetHeight;
   const narrow = narrowSky.matches;
-  // Deep links can open below the portrait. Avoid panning across the whole document.
   const offscreen = top + height < h * 0.35;
-  const travel = offscreen ? 1 : 1 - step(0.46, narrow ? 0.91 : 0.98);
-  const focus = 1 - step(0, 0.52);
-  const scale = 1 + travel * ((narrow ? 0.48 : 0.2) + focus * 0.12);
-  const targetY = narrow
-    ? h * (0.52 + focus * 0.07)
-    : Math.min(h * (0.375 + focus * 0.06), height * 0.395 * scale);
-  const dy = (targetY - top - 0.395 * height) * travel;
-  const light = step(0.23, 0.67);
-  const reveal = step(0.72, 0.99);
-  sky.style.transform = `translate3d(0, ${dy}px, 0) scale(${scale})`;
-  sky.style.setProperty("--dusk", warm ? light : 1 - light);
-  sky.style.setProperty("--twilight", 4 * light * (1 - light));
-  sky.style.opacity = offscreen ? 1 - reveal : 1;
-  doc.style.setProperty("--reveal", reveal);
+  const view = (focus) => {
+    const scale = (narrow ? 1.48 : 1.2) + focus * 0.12;
+    const y = narrow
+      ? h * (0.52 + focus * 0.07)
+      : Math.min(h * (0.375 + focus * 0.06), height * 0.395 * scale);
+    return "translate3d(0," + (y - top - height * 0.395) + "px,0) scale(" + scale + ")";
+  };
+  sky.style.setProperty("--first-view", view(1));
+  sky.style.setProperty("--middle-view", view(0));
+  sky.classList.toggle("away", offscreen);
+}
+
+// Wait for actual paint, not just DOM readiness. Limit the wait for slow
+// assets and browsers without paint timing, and cancel if the user skips.
+async function prepareOpening(signal) {
+  const landscape = new Image();
+  landscape.src = "assets/hue.svg";
+  const portrait = $(".portrait img");
+  const assets = Promise.allSettled([
+    landscape.decode?.(),
+    portrait?.decode?.(),
+    document.fonts?.load('italic 500 96px "Lora Variable"', "Huế"),
+    document.fonts?.load('750 14px "Manrope Variable"', "Phạm Nhật Thắng"),
+  ]);
+  let observer, timer;
+  const paint = new Promise((resolve) => {
+    if (window.PerformanceObserver?.supportedEntryTypes?.includes("paint")) {
+      observer = new PerformanceObserver(resolve);
+      observer.observe({ type: "paint", buffered: true });
+    } else {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    }
+  });
+  const deadline = new Promise((resolve) => {
+    timer = setTimeout(resolve, 1600);
+    signal.addEventListener("abort", resolve, { once: true });
+  });
+  await Promise.race([Promise.all([assets, paint]), deadline]);
+  clearTimeout(timer);
+  observer?.disconnect();
 }
 function finishOpening() {
   if (!opening) return;
   cancelAnimationFrame(animation);
   clearTimeout(expiry);
   autoDismiss.abort();
-  doc.classList.remove("in-film");
-  doc.style.removeProperty("--reveal");
-  sky.style.removeProperty("transform");
-  sky.style.removeProperty("--dusk");
-  sky.style.removeProperty("--twilight");
-  sky.style.removeProperty("opacity");
+  doc.classList.remove("in-film", "playing-film");
+  doc.style.removeProperty("--duration");
+  sky.style.removeProperty("--first-view");
+  sky.style.removeProperty("--middle-view");
+  sky.classList.remove("away");
   opening.remove();
   opening = null;
   for (const el of document.querySelectorAll("body>header,body>main,body>a"))
@@ -132,11 +154,11 @@ function greet() {
   opening.setAttribute("aria-hidden", "true");
   opening.innerHTML =
     '<div class="film-credit"><strong>Huế</strong><span>Phạm Nhật Thắng</span></div><i></i>';
-  opening.style.setProperty("--duration", introDuration + "ms");
+  doc.style.setProperty("--duration", introDuration + "ms");
   opening.classList.add("paused");
   document.body.append(opening);
-  doc.classList.add("in-film");
-  frameOpening(0);
+  doc.classList.add("in-film", "has-film");
+  positionOpening();
   for (const el of document.querySelectorAll("body>header,body>main,body>a"))
     el.inert = true;
   autoDismiss = new AbortController();
@@ -156,34 +178,36 @@ function greet() {
     },
     { signal: autoDismiss.signal },
   );
-  let started = 0,
-    elapsed = 0;
-  function draw(now) {
-    const p = (elapsed + Math.max(0, now - started)) / introDuration;
-    if (!opening || p >= 1) {
-      finishOpening();
-      return;
-    }
-    frameOpening(p);
-    animation = requestAnimationFrame(draw);
-  }
-  // A link may open in a background tab. Count only time the visitor can see.
+  const bounds = new ResizeObserver(positionOpening);
+  for (const el of [opening, sky, hero]) bounds.observe(el);
+  opts.signal.addEventListener("abort", () => bounds.disconnect(), { once: true });
+  addEventListener("scroll", positionOpening, { ...opts, passive: true });
+
+  let started = 0, elapsed = 0, ready = false;
+  // Count only visible playback. All layers start or resume in the same frame.
   function synchronize() {
     cancelAnimationFrame(animation);
     clearTimeout(expiry);
     if (started) elapsed += performance.now() - started;
     started = 0;
+    doc.classList.remove("playing-film");
     opening.classList.add("paused");
-    if (document.hidden) return;
+    if (!ready || document.hidden) return;
     animation = requestAnimationFrame(() => {
+      if (opts.signal.aborted || document.hidden) return;
       started = performance.now();
+      doc.classList.add("playing-film");
       opening.classList.remove("paused");
       expiry = setTimeout(finishOpening, Math.max(0, introDuration - elapsed));
-      draw(started);
     });
   }
   document.addEventListener("visibilitychange", synchronize, opts);
-  synchronize();
+  prepareOpening(opts.signal).finally(() => {
+    if (opts.signal.aborted) return;
+    positionOpening();
+    ready = true;
+    animation = requestAnimationFrame(synchronize);
+  });
 }
 
 const sections = [...document.querySelectorAll("main>section[id]")];
