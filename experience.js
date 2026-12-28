@@ -343,20 +343,22 @@ function previewTransition(event, other) {
 }
 addEventListener("pageswap", (e) => previewTransition(e, e.activation?.entry));
 addEventListener("pagereveal", (e) => previewTransition(e, window.navigation?.activation?.from));
-// Canvas scenes use CSS pixels, draw only when visible, and cap the frame rate.
-function scene(canvas, paint) {
-  if (!canvas || !window.ResizeObserver || !window.IntersectionObserver) return;
+// Align the moving lights with the 1600 × 820 landscape even when CSS crops it.
+function mountRiver() {
+  const canvas = $("#river");
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  let w = 0,
-    h = 0,
+  let w,
+    h,
+    scale,
+    left,
+    top,
     last = 0,
     tick = 0,
     time = 0,
     active = false;
   const mouse = { x: 0, y: 0, dx: 0, dy: 0 };
-  const host = canvas.closest("section");
-  host.addEventListener(
+  hero.addEventListener(
     "pointermove",
     (e) => {
       if (still || !precise.matches) return;
@@ -366,28 +368,36 @@ function scene(canvas, paint) {
     },
     { passive: true },
   );
-  host.addEventListener("pointerleave", () => {
+  hero.addEventListener("pointerleave", () => {
     mouse.dx = mouse.dy = 0;
   });
   function draw(now = performance.now()) {
     cancelAnimationFrame(tick);
     if (!active || document.hidden || !w || !h) return;
-    if (still || now - last >= (canvas.dataset.view ? 48 : 32) || !last) {
-      time += Math.min(0.065, (now - last) * 0.001);
+    if (still || now - last >= 31 || !last) {
+      if (!still && !opening && last) time += Math.min(0.08, (now - last) / 1000);
       last = now;
-      mouse.x = still ? 0 : mouse.x + (mouse.dx - mouse.x) * 0.075;
-      mouse.y = still ? 0 : mouse.y + (mouse.dy - mouse.y) * 0.075;
+      mouse.x = still ? 0 : mouse.x + (mouse.dx - mouse.x) * 0.1;
+      mouse.y = still ? 0 : mouse.y + (mouse.dy - mouse.y) * 0.1;
       ctx.clearRect(0, 0, w, h);
-      paint(ctx, w, h, time, mouse);
+      ctx.save();
+      ctx.translate(left, top);
+      ctx.scale(scale, scale);
+      Hue.riverLights(ctx, time, mouse, !still, w);
+      ctx.restore();
     }
-    if (!still) tick = requestAnimationFrame(draw);
+    if (!still && !opening) tick = requestAnimationFrame(draw);
   }
   new ResizeObserver(([entry]) => {
     w = entry.contentRect.width;
     h = entry.contentRect.height;
-    const d = Math.min(canvas.dataset.view ? 1.25 : 1.6, devicePixelRatio);
-    canvas.width = w * d;
-    canvas.height = h * d;
+    scale = Math.max(w / 1600, h / 820);
+    const style = getComputedStyle(canvas.parentElement);
+    left = ((w - 1600 * scale) * parseFloat(style.backgroundPositionX)) / 100;
+    top = ((h - 820 * scale) * parseFloat(style.backgroundPositionY)) / 100;
+    const d = Math.min(1.6, devicePixelRatio);
+    canvas.width = Math.round(w * d);
+    canvas.height = Math.round(h * d);
     ctx.setTransform(d, 0, 0, d, 0, 0);
     last = 0;
     draw();
@@ -397,53 +407,11 @@ function scene(canvas, paint) {
     draw();
   }).observe(canvas);
   document.addEventListener("visibilitychange", () => draw());
+  document.addEventListener("introend", () => {
+    last = 0;
+    draw();
+  });
   scenes.push({ draw });
-}
-function lights(count) {
-  return Array.from({ length: count }, () => [
-    Math.random(),
-    Math.random(),
-    Math.random(),
-    Math.random() * 6.28,
-  ]);
-}
-const motes = lights(102);
-function river(c, w, h, time, m) {
-  c.fillStyle = "#fff4b5";
-  const mobile = innerWidth <= 760;
-  for (const [i, [u, v, z, k]] of motes.entries()) {
-    const x = (mobile ? u : 0.53 + 0.47 * u) * w + Math.sin(k + time * 0.5) * 12 + 32 * m.x * z;
-    const water = i % 3 === 0;
-    const y =
-      (water ? 0.69 + v * 0.14 : 0.1 + v * 0.55) * h + Math.cos(k + time * 0.75) * 8 + 18 * m.y * z;
-    const r = 0.5 + z * 1.35;
-    c.globalAlpha = (0.48 + 0.4 * Math.sin(k + time * (0.8 + z))) * (water ? 0.58 : 0.92);
-    if (water) c.fillRect(x, y, 5 + z * 16, 0.9);
-    else {
-      c.beginPath();
-      c.arc(x, y, r, 0, Math.PI * 2);
-      c.fill();
-      c.globalAlpha *= 0.14;
-      c.beginPath();
-      c.arc(x, y, r * 3, 0, Math.PI * 2);
-      c.fill();
-    }
-  }
-  const a = (time % 9) / 1.45;
-  if (a < 1 && !still) {
-    const x = w * (0.93 - a * 0.35),
-      y = h * (0.08 + a * 0.3);
-    const trail = c.createLinearGradient(x, y, x + 85, y - 40);
-    trail.addColorStop(0, "#fffbd9");
-    trail.addColorStop(1, "#fffbd900");
-    c.globalAlpha = Math.sin(Math.PI * a);
-    c.strokeStyle = trail;
-    c.beginPath();
-    c.moveTo(x, y);
-    c.lineTo(x + 85, y - 40);
-    c.stroke();
-  }
-  c.globalAlpha = 1;
 }
 // Keep the panorama in document space, independent of the viewport's pixel height.
 function mountPainting() {
@@ -535,7 +503,8 @@ function mountPainting() {
     if (!still && !opening) timer = setTimeout(schedule, mix !== Number(warm) ? 16 : 58);
   }
   const observer = new ResizeObserver(measure);
-  for (const el of [canvas, hero, $("#skills"), $("#projects"), $("#contact")]) observer.observe(el);
+  for (const el of [canvas, hero, $("#skills"), $("#projects"), $("#contact")])
+    observer.observe(el);
   addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", measure);
   addEventListener("pageshow", measure);
@@ -551,6 +520,6 @@ onRender();
 greet();
 doc.classList.remove("preparing");
 if (hero) {
-  scene($("#river"), river);
+  mountRiver();
   mountPainting();
 }

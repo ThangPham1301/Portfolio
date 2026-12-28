@@ -1118,6 +1118,7 @@ html.still {
   content: "";
   inset: 0;
   z-index: 0;
+  mask-image: linear-gradient(black 88%, transparent);
   background: linear-gradient(
     90deg,
     #080d16e6 0%,
@@ -1311,10 +1312,11 @@ html.still {
   background: #0c1822ad;
   border: 1px solid #ffffff3d;
 }
-.profiles a:hover {
+.profiles a:is(:hover, :focus-visible) {
   color: var(--green);
   transform: translateY(-3px);
   border-color: var(--green);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--green) 22%, transparent);
 }
 .profiles a svg {
   width: 21px;
@@ -1438,18 +1440,22 @@ html.still {
     min-height: 0;
     display: block;
     --art: clamp(312px, 73vw, 440px);
+    background: radial-gradient(ellipse 82% 38% at 8% 23%, #15505499, transparent);
+  }
+  .hero.warm {
+    background: radial-gradient(ellipse 82% 38% at 8% 23%, #91394575, transparent);
   }
   .hero:before {
     display: none;
   }
   .intro {
-    padding: 100px 0 calc(var(--art) * 0.77);
+    padding: 100px 0 calc(var(--art) * 0.8);
   }
   .sky {
     top: auto;
     height: var(--art);
     background-position: 92% 50%;
-    mask-image: linear-gradient(transparent, black 29% 84%, transparent);
+    mask-image: linear-gradient(transparent, #0004 17%, black 30% 86%, transparent);
   }
   .identity {
     gap: 5.6vw;
@@ -1515,9 +1521,36 @@ html.still {
     bottom: 20px;
   }
 }
+@media (max-width: 560px), (min-width: 761px) and (max-width: 1120px) {
+  .intro .profiles {
+    flex-basis: 100%;
+    padding-left: 0;
+    gap: 12px;
+  }
+  .intro .profiles a {
+    width: 42px;
+    height: 42px;
+  }
+}
+@media (max-width: 560px) {
+  .intro .links {
+    row-gap: 12px;
+  }
+  .intro .button {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+  .intro .profiles {
+    justify-content: center;
+    gap: 5vw;
+  }
+  .intro .facts {
+    margin-top: 14px;
+  }
+}
 @media (max-width: 440px) {
   .intro .links {
-    gap: 8px;
+    column-gap: 8px;
   }
   .intro .button {
     font-size: 13px;
@@ -1528,10 +1561,6 @@ html.still {
   }
   .intro p {
     font-size: 15px;
-  }
-  .profiles a {
-    width: 36px;
-    height: 36px;
   }
   .intro .facts dt {
     font-size: 12px;
@@ -1545,19 +1574,12 @@ html.still {
     padding-top: 92px;
   }
   .intro .links {
-    gap: 6px;
+    column-gap: 6px;
   }
   .intro .button {
     font-size: 12px;
     padding: 0 10px;
     min-height: 40px;
-    gap: 5px;
-  }
-  .profiles a {
-    width: 36px;
-    height: 36px;
-  }
-  .profiles {
     gap: 5px;
   }
   .hello .eyebrow {

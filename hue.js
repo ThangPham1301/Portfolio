@@ -237,6 +237,102 @@ const Hue = (() => {
       );
     }
   }
+  // Position the reflections, arches and lanterns in the coordinate space of hue.svg.
+  function riverLights(ctx, t, mouse, moving, width) {
+    c = ctx;
+    const mobile = width <= 760;
+    const pulse = 0.5 + 0.5 * sin(t * 1.5);
+    c.globalCompositeOperation = "lighter";
+    c.globalAlpha = 0.32 + pulse * 0.22;
+    glow(1135, 324, 300, "#ffe39252");
+    // A travelling highlight follows the six steel arches and ripples below the deck.
+    for (let i = 0; i < 6; i++) {
+      const x = 570 + i * 115;
+      const beam = (0.5 + 0.5 * cos(t * 1.85 - i * 0.94 + 3.1)) ** 4;
+      c.globalAlpha = 0.34 + 0.6 * beam;
+      at(x, 527, 1, () => path("M0 -2Q57 -83 115 -2", null, "#ffd280", 1.35));
+      for (let j = 0; j < 4; j++) {
+        const a = x + 29 * j;
+        glow(a, 523, 13 + beam * 12, "#ffb044bb");
+        dot(a, 523, 2.2, "#fff1b3");
+        for (let k = 0; k < 7; k++)
+          rect(
+            a - 4 + (3 + k) * sin(t * 2.7 + j + k),
+            557 + k * 5,
+            5 + 4 * cos(k + t),
+            1.6,
+            "#ffbf6366",
+          );
+      }
+    }
+    // Shimmer tapers away from the centre of the moon's reflection.
+    for (let i = 0; i < 125; i++) {
+      const [u, v, z, k] = specks[i];
+      const x = 1135 + (u - 0.5) * (105 + v * 310) + 12 * sin(k + 2 * t);
+      c.globalAlpha = (1 - v) * (0.38 + 0.34 * sin(k + 3.2 * t));
+      rect(x, 555 + 174 * v + 2 * cos(k + t), 5 + z * 29, 0.7 + z * 1.6, "#ffe7a2");
+    }
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = "source-over";
+    // Offset the rows so that the boat and its silhouette remain clear.
+    for (const [i, [x, y, s]] of lanterns.entries()) {
+      if (mobile && x > 1200 && y > 675) continue;
+      if (!mobile && (x < 800 || (width < 1230 && x < 910))) continue;
+      const phase = i * 2.4;
+      const size = s * (mobile ? 1.38 : 1);
+      const drift = 23 * sin(t * 0.43 + phase) + mouse.x * 36 * s;
+      const bob = 3 * sin(t * 1.7 + phase) + mouse.y * 8 * s;
+      const a = x + drift,
+        b = y + bob;
+      glow(a, b - 7 * size, (44 + 6 * sin(t * 2.6 + phase)) * size, "#ff962f6b");
+      lamp(a, b, size, t + phase);
+      dot(a, b - 10 * size, 2.4 * size, "#fff7ce");
+    }
+    // Foreground fireflies move further than the distant pinpoints of light.
+    for (let i = 0; i < (mobile ? 80 : 124); i++) {
+      const [u, v, z, k] = specks[i + 148];
+      const x = 615 + 980 * u + sin(k + t * 0.65) * 24 + mouse.x * 86 * z;
+      const y = 65 + 480 * v + cos(k + t * 0.83) * 19 + mouse.y * 50 * z;
+      const outsideMoon = clamp((Math.hypot(x - 1135, y - 324) - 120) / 32);
+      const strength = outsideMoon * (0.55 + 0.44 * sin(k + t * (1.35 + z)));
+      const r = (0.55 + 2 * z * z) * (mobile ? 1.6 : 1);
+      c.globalAlpha = strength;
+      if (z > 0.55) glow(x, y, 6 * r, "#ffca628c");
+      dot(x, y, r, "#fff8c4");
+      if (z > 0.9) {
+        const d = r * strength * 3.6;
+        rect(x - d, y - 0.5, 2 * d, 1, "#fff3bdc2");
+        rect(x - 0.5, y - d, 1, 2 * d, "#fff3bdc2");
+      }
+    }
+    const phase = (t % 6.8) / 1.65;
+    if (moving && phase < 1) {
+      const x = 1440 - 620 * phase,
+        y = 78 + 233 * phase;
+      c.globalAlpha = sin(Math.PI * phase);
+      const trail = c.createLinearGradient(x, y, x + 184, y - 69);
+      trail.addColorStop(0, "#fffdde");
+      trail.addColorStop(1, "#fff1bb00");
+      at(x, y, 1, () => path("M0 -1.6 L184 -69 L0 1.6 Z", trail));
+      glow(x, y, 19, "#ffe185bd");
+      dot(x, y, 2.8, "#fffbe0");
+    }
+    c.globalAlpha = 1;
+  }
+  const lanterns = [
+    [789, 624, 0.69],
+    [860, 590, 0.49],
+    [913, 673, 0.83],
+    [830, 716, 1.28],
+    [1080, 705, 1.04],
+    [1164, 636, 0.64],
+    [1224, 588, 0.46],
+    [1265, 693, 1.35],
+    [1356, 626, 0.85],
+    [1408, 667, 1.02],
+    [1482, 606, 0.55],
+    [1534, 705, 1.5],
+  ];
   function opening(ctx, w, h, p) {
     c = ctx;
     const t = 3 * p,
@@ -600,7 +696,7 @@ const Hue = (() => {
           d = row * 280 + 280 * v;
         rect(w * u + sin(k + t * 0.7) * 8, d, 4 + z * 34, 0.6 + z * 0.6, glowColor + "32");
         if (j % 3 === 0) {
-          c.globalAlpha = 0.13 + 0.09 * cos(k + t * 1.3);
+          c.globalAlpha = 0.23 + 0.17 * cos(k + t * 2.1);
           rect(course(d) + (u - 0.5) * w * 0.115 + 5 * sin(t + k), d, 4 + z * 22, 0.9, glint);
           c.globalAlpha = 1;
         }
@@ -669,7 +765,7 @@ const Hue = (() => {
       at(x, y - parallax(y, 17) * s, s, () => {
         for (let j = 0; j < 114; j++) {
           const [u, v, z, k] = specks[j + 43];
-          c.globalAlpha = (0.25 + sin(k + t) * 0.12) * (1 - v);
+          c.globalAlpha = (0.38 + sin(k + t * 1.85) * 0.24) * (1 - v);
           rect((u - 0.5) * 560 + 6 * sin(k + t), v * 128, 5 + z * 39, 1 + z, glint);
         }
         c.globalAlpha = 1;
@@ -770,11 +866,11 @@ const Hue = (() => {
       c.restore();
       for (let j = 0; j < 29; j++) {
         const [u, v, z, k] = specks[(j + row * 19) % specks.length];
-        const x = w * u + sin(k + t * 0.41) * 9,
-          p = y + v * 290 + cos(t * 0.35 + k) * 8;
-        c.globalAlpha = 0.5 + 0.31 * sin(t + k);
-        dot(x, p, 0.5 + z * 1.15, glint);
-        if (z > 0.76) glow(x, p, 8, glowColor + "76");
+        const x = w * u + sin(k + t * 0.61) * 18,
+          p = y + v * 290 + cos(t * 0.57 + k) * 14;
+        c.globalAlpha = 0.58 + 0.4 * sin(t * 1.6 + k);
+        if (z > 0.66) glow(x, p, 13 * z, glint + "85");
+        dot(x, p, 0.5 + z * 1.65, glint);
       }
       c.globalAlpha = 1;
     }
@@ -819,5 +915,5 @@ const Hue = (() => {
     rect(0, y0, w, y1 - y0, shadow);
     c.restore();
   }
-  return { opening, painting };
+  return { opening, painting, riverLights };
 })();
