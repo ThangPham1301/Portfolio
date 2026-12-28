@@ -29,6 +29,7 @@ function labelEffects() {
   );
   describe($("#to-top"), t("Back to top", "Về đầu trang"));
   describe($("#copy-mail"), t("Copy email address", "Sao chép địa chỉ email"));
+  doc.classList.toggle("sunset", warm);
   if (!hero) return;
   hero.classList.toggle("warm", warm);
   $("#dusk").setAttribute("aria-pressed", warm);

@@ -70,8 +70,8 @@ header .bar {
   height: 2px;
   transform-origin: left;
   transform: scaleX(0);
-  background: linear-gradient(90deg, #69d8be, var(--green));
-  box-shadow: 0 0 10px #bcf68566;
+  background: linear-gradient(90deg, var(--shade), var(--green));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--green) 40%, transparent);
 }
 nav a {
   position: relative;
@@ -377,7 +377,7 @@ nav a:hover:after {
   border-radius: 22px;
   display: flex;
   flex-direction: column;
-  --tone: #bcf685;
+  --tone: var(--green);
   --glow: #abf78810;
 }
 .capability:nth-child(2) {
@@ -481,7 +481,7 @@ nav a:hover:after {
 #letter textarea:focus {
   outline: none;
   border-color: var(--green);
-  box-shadow: 0 0 0 3px #bcf68515;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 9%, transparent);
   color: var(--ink);
 }
 /* Case study */
@@ -1104,7 +1104,7 @@ html.still {
 /* Portrait, name and the Perfume River share the first view. */
 .hero {
   min-height: clamp(765px, 95svh, 980px);
-  --gold: #f2cf8e;
+  --gold: #edcf92;
 }
 .sky {
   background-position: 55% 50%;
@@ -1135,11 +1135,22 @@ html.still {
   gap: clamp(27px, 3.1vw, 52px);
 }
 .hanger {
+  --leaf: var(--gold);
+  --leaf-light: #fff1c6;
+  --leaf-shadow: #a5834e;
+  --enamel-dark: #081f29;
+  --enamel: #103c40;
+  --enamel-glint: #1b6964;
+  --thread: #64ccb4;
+  --gem-light: #eaffdc;
+  --gem: #83dfc4;
+  --gem-deep: #148075;
+  --gem-shadow: #002e34;
   display: block;
   position: relative;
   z-index: 2;
   width: clamp(204px, 18.6vw, 286px);
-  aspect-ratio: 260/310;
+  aspect-ratio: 260/332;
   flex: none;
   cursor: grab;
   touch-action: none;
@@ -1149,6 +1160,28 @@ html.still {
   -webkit-tap-highlight-color: transparent;
   outline-offset: 7px;
   overflow: visible;
+}
+.warm .hanger {
+  --leaf: #f2be76;
+  --leaf-light: #ffeab9;
+  --leaf-shadow: #a65830;
+  --enamel-dark: #350f21;
+  --enamel: #772331;
+  --enamel-glint: #ab422c;
+  --thread: #fa8054;
+  --gem-light: #fff8cf;
+  --gem: #ffb75b;
+  --gem-deep: #c84327;
+  --gem-shadow: #591421;
+}
+.hanger :is(path, circle, g, use, stop) {
+  transition:
+    stroke 0.8s,
+    fill 0.8s,
+    stop-color 0.8s;
+}
+.hero .intro :is(h1 em, .eyebrow, dd) {
+  transition: color 0.8s;
 }
 .hanger.held {
   cursor: grabbing;
@@ -1176,11 +1209,12 @@ html.still {
 .pendant {
   aspect-ratio: 260/265;
   transform-origin: 50% 0;
-  transform: translateY(24.15%);
+  transform: translateY(32.45%);
   filter: drop-shadow(0 10px 11px #020711bb);
 }
 .hanger .portrait {
   display: block;
+  pointer-events: auto;
   position: absolute;
   inset: 9.43% 9.61% 17.36%;
   clip-path: polygon(13% 0, 87% 0, 100% 13%, 100% 87%, 87% 100%, 13% 100%, 0 87%, 0 13%);
@@ -1200,7 +1234,7 @@ html.still {
   transition: filter 0.3s;
 }
 .hanger:is(:hover, :focus-visible, .held) .filigree {
-  filter: brightness(1.17) drop-shadow(0 0 5px #ffd88535);
+  filter: brightness(1.12) drop-shadow(0 0 5px color-mix(in srgb, var(--green) 24%, transparent));
 }
 .sr-only {
   position: absolute;

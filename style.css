@@ -2,10 +2,15 @@
   color-scheme: dark;
   --bg: #080d16;
   --ink: #f5f7f2;
-  --green: #bcf685;
+  --green: #a4ecd0;
+  --shade: #58bcae;
   --soft: #b5c2cf;
   --line: #ffffff21;
   --card: #0e1723;
+}
+:root.sunset {
+  --green: #ffd193;
+  --shade: #e6795d;
 }
 * {
   box-sizing: border-box;
@@ -116,6 +121,10 @@ footer {
 }
 .brand img {
   margin-right: 10px;
+  transition: filter .8s;
+}
+.sunset .brand img {
+  filter: sepia(1) saturate(1.7) hue-rotate(344deg);
 }
 .brand span,
 h1 span,
@@ -607,7 +616,7 @@ footer svg {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--accent, #bcf685);
+  background: var(--accent, var(--green));
 }
 .stage {
   width: 100%;

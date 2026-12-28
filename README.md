@@ -4,7 +4,9 @@
 
 A bilingual, static portfolio with six interactive case studies, led by [PBL6 · INNOIR Streetwear](https://pham-nhat-thang.vercel.app/project.html?project=innoir). Open index.html in a browser. The site uses local assets and has no build step or external runtime dependencies.
 
-Drag the portrait with a mouse or a finger, then release it to let it swing. You can also tap the frame or focus it and use the arrow keys. Escape stops the swing. The cord, frame and tassel move independently in pendant.js. Reduced motion keeps direct dragging available and stops the animation on release.
+The portrait sways gently in the breeze. Drag and release it with a mouse or a finger. A quick flick carries more momentum than holding the frame before letting go. You can also tap the frame or focus it and use the arrow keys. Escape stops the swing until the next interaction. Reduced motion allows direct dragging and keeps the portrait still on release.
+
+The cord, frame and tassel share a physics simulation in pendant.js. The moonlight and sunset palettes for the ornaments are in experience.css. The matching interface colors are in style.css.
 
 ## Editing
 
