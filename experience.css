@@ -6,9 +6,7 @@
 html {
   scroll-padding-top: var(--nav-height);
 }
-@view-transition {
-  navigation: auto;
-}
+
 @keyframes depart {
   to {
     opacity: 0;
@@ -1092,11 +1090,7 @@ html.still {
 .still::view-transition-new(*) {
   animation: none !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
-}
+
 @media print {
   .reveal.waiting {
     opacity: 1 !important;
