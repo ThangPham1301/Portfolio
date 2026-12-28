@@ -374,58 +374,253 @@ const Hue = (() => {
       -0.16,
     );
   }
-  function landscape(kind, ctx, w, h, t, shift) {
+  // One winding river in page coordinates. Landmarks share its banks and the same light.
+  function painting(ctx, w, h, t, top, stops, moving) {
     c = ctx;
-    const compact = w < 760,
-      ratio = Math.min(1, w / 950);
-    const x =
-      w *
-      (kind === "gate"
-        ? compact
-          ? 0.68
-          : 0.718
-        : kind === "lotus"
-          ? 0.28
-          : kind === "river"
-            ? 0.32
-            : 0.66);
-    const y = h * 0.74;
-    const purple = kind === "lotus" || kind === "mountains";
-    sky(w, y, t, x, y * 0.68, purple);
-    if (kind !== "gate" && kind !== "lotus") moon(x, y * 0.62 + shift * 0.14, h * 0.19);
-    hills(w, y, h * 0.31, purple ? plum : blue, shift, t);
-    river(w, h, y, t, x, purple);
-    if (kind === "gate") {
-      gate(x, y + shift * 0.2, Math.min((w * (compact ? 0.58 : 0.49)) / 710, h * 0.00244));
-    } else if (kind === "bridge") {
-      const len = w * (compact ? 0.8 : 0.63);
-      bridge(w * (compact ? 0.16 : 0.31), y - Math.min(28, w * 0.023) + shift * 0.14, len, t);
-      boat(w * 0.74 + 10 * sin(t * 0.23), h * 0.84, Math.min(0.78, ratio), t);
-    } else if (kind === "lotus") {
-      const size = Math.min(w / 770, h / 235);
-      conicalHat(x, y - 6 + shift * 0.27, size);
-      for (const [a, b, z] of [
-        [-132, 4, 0.72],
-        [-93, 16, 1],
-        [83, 13, 0.62],
-        [148, 9, 1.1],
-        [204, 12, 0.6],
-      ]) {
-        lotus(x + a * size, y + b + shift * 0.3, z * size, t + a);
+    const small = w < 760;
+    const [palace, span, pond, peak, end] = stops;
+
+    const y0 = Math.max(0, top - 160);
+    const y1 = top + h + 180;
+    const parallax = (y, rate) =>
+      moving ? Math.tanh((y - top - h * 0.5) / Math.max(h, 420)) * rate : 0;
+    const visible = (y, r = 330) => y >= y0 - r && y <= y1 + r;
+    c.save();
+    c.translate(0, -top);
+    const shades = grad(
+      palace - 420,
+      end - palace + 780,
+      "#08252d",
+      "#10323e",
+      "#13363b",
+      "#392f48",
+      "#302946",
+      "#1f2e41",
+      "#13343b",
+      "#080d16",
+    );
+    rect(0, y0, w, y1 - y0, shades);
+    // Distant ridges slide more slowly than the foreground.
+    const ridges = [palace, span, pond, peak, end];
+    for (let i = 0; i < ridges.length; i++) {
+      const y = ridges[i];
+      if (!visible(y)) continue;
+      const purple = i === 2 || i === 3;
+      const shift = parallax(y, 47);
+      const x = w * [0.7, 0.67, 0.3, 0.68, 0.3][i];
+      glow(x, y - 65, Math.min(450, w * 0.58), purple ? "#eb9a7955" : "#73eccc4f");
+      if (i === 3) moon(x, y - 42 - shift, small ? 35 : 65);
+      // Each ridge dissolves into the mist below it.
+      for (let layer = 0; layer < 3; layer++) {
+        const base = y - (small ? 70 : 94) + layer * 30 - shift * (1 - 0.24 * layer);
+        const amplitude = small ? 19 : 34;
+        c.beginPath();
+        c.moveTo(-3, base + 120);
+        for (let a = -3; a < w + 6; a += 4) {
+          const x = a / w;
+          const ridge =
+            sin(x * 9 + layer * 2 + i) +
+            0.45 * sin(x * 21 - i) +
+            0.22 * cos(x * 55 + layer) +
+            0.08 * sin(a * 0.41 + i);
+          c.lineTo(a, base + ridge * amplitude);
+        }
+        const color = (purple ? plum : blue)[layer];
+        c.lineTo(w + 6, base + 120);
+        c.closePath();
+        c.fillStyle = grad(base - amplitude, 155, color + "c7", color + "89", color + "00");
+        c.fill();
       }
-    } else if (kind === "river") {
-      const s = Math.min(h / 525, w / 760);
-      pagoda(w * (compact ? 0.83 : 0.418), y - 10, s * 0.64);
-      boat(x + sin(t * 0.28) * 12, h * 0.83, s * 0.83, t);
-      fleet(w, y, h - y, t);
-    } else {
-      for (let j = 0; j < 5; j++) {
-        const [u, v] = specks[j];
-        at(x - w * 0.2 + u * w * 0.34 + sin(t * 0.2) * 32, h * (0.34 + 0.2 * v), 0.45 + u * 0.44, () =>
-          path("M-14 -5Q-4 -5 0 0Q5 -8 16 -9Q5 -4 0 4Q-6 -3 -14 -5", "#181a35"),
-        );
+      if (i === 3)
+        for (let j = 0; j < 6; j++) {
+          const [u, v] = specks[j];
+          at(
+            x - w * 0.2 + u * w * 0.34 + sin(t * 0.2) * 26,
+            y - 74 - shift + v * 42,
+            0.44 + u * 0.44,
+            () => path("M-14 -5Q-4 -5 0 0Q5 -8 16 -9Q5 -4 0 4Q-6 -3 -14 -5", "#141829"),
+          );
+        }
+    }
+    const crossing = (y) => Math.exp(-(((y - span) / 190) ** 2));
+    const bend = (y) => {
+      const curve = 0.25 * sin((y - palace) / 208 + 0.86) + 0.08 * cos((y - palace) / 110);
+      return curve + crossing(y) * ((small ? 0.06 : 0.135) - curve);
+    };
+    const width = (y) => {
+      const radius = 0.35 + 0.09 * sin(y / 139) + 0.041 * cos(y / 83);
+      return radius + crossing(y) * ((small ? 0.405 : 0.32) - radius);
+    };
+    const bank = (y, side) =>
+      w * (0.5 + bend(y) + side * width(y)) + side * (5 * sin(y / 13) + 2 * cos(y / 4));
+    // A single water surface crosses every section. Shoreline paths are calculated
+    // only for the visible stretch, so mobile devices never allocate a page-sized bitmap.
+    c.save();
+    c.beginPath();
+    const start = Math.floor(y0 / 5) * 5,
+      finish = Math.ceil(y1 / 5) * 5;
+    for (let y = start; y <= finish; y += 5) c.lineTo(bank(y, -1), y);
+    for (let y = finish; y >= start; y -= 5) c.lineTo(bank(y, 1), y);
+    c.closePath();
+    c.fillStyle = grad(
+      palace - 350,
+      end - palace + 640,
+      "#21545a74",
+      "#44858d7a",
+      "#25667372",
+      "#4c607e8a",
+      "#8b618454",
+      "#394e6870",
+      "#28606f91",
+      "#102f4070",
+    );
+    c.strokeStyle = "#acdab125";
+    c.lineWidth = 2;
+    c.fill();
+    c.stroke();
+    c.clip();
+    for (let row = Math.floor(y0 / 280); row <= Math.ceil(y1 / 280); row++) {
+      const y = 280 * row;
+      for (let j = 0; j < 130; j++) {
+        const [u, v, z, k] = specks[(j + row * 37) % specks.length];
+        const d = y + 280 * v;
+        rect(w * u + sin(k + t * 0.7) * 8, d, 4 + z * 34, 0.6 + z * 0.6, "#bcf7f423");
+        if (j % 3 === 0) {
+          c.globalAlpha = 0.22 + 0.11 * cos(k + t * 1.3);
+          rect(
+            w * (0.5 + bend(d) + (u - 0.5) * 0.085) + 5 * sin(t + k),
+            d,
+            4 + z * 22,
+            0.9,
+            "#ffe49f",
+          );
+        }
+        c.globalAlpha = 1;
       }
     }
+    c.restore();
+    // Fine mist, bamboo silhouettes and fireflies unite the open spaces.
+    for (let row = Math.floor(y0 / 290); row <= Math.ceil(y1 / 290); row++) {
+      const y = row * 290;
+      const sign = row % 2 ? 1 : -1;
+      const drift = parallax(y, 25);
+      c.save();
+      c.translate(w * (0.5 + sign * 0.29) + sin(t * 0.18 + row) * 26, y - drift);
+      c.scale(1, 0.15);
+      glow(0, 0, w * 0.48, "#d7ffec27");
+      c.restore();
+      c.save();
+      c.translate(sign === 1 ? 0 : w, y + drift * 0.36);
+      c.scale(sign, 1);
+      const size = Math.min(1.3, w / 1120);
+      c.scale(size, size);
+      c.rotate(0.13 * sin(row) + 0.024 * sin(t * 0.67));
+      path("M-5 144Q9 7 112 -90M-2 122Q24 20 97 22M24 42Q40 -61 21 -134", null, "#031622c4", 3);
+      for (let k = 0; k < 16; k++) {
+        const [u, v, z] = specks[(k + row * 7) % specks.length];
+        const x = k < 10 ? 8 + u * 88 : 29 - 7 * u;
+        const p = k < 10 ? 77 - u * 161 : 14 - u * 132;
+        at(
+          x,
+          p,
+          0.47 + z * 0.8,
+          () => path("M0 0Q17 -10 68 23Q34 16 0 0", "#031621cd"),
+          v * 1.86 - 0.87,
+        );
+      }
+      c.restore();
+      for (let j = 0; j < 29; j++) {
+        const [u, v, z, k] = specks[(j + row * 19) % specks.length];
+        const x = w * u + sin(k + t * 0.41) * 9,
+          p = y + v * 290 + cos(t * 0.35 + k) * 8;
+        c.globalAlpha = 0.34 + 0.28 * sin(t + k);
+        dot(x, p, 0.5 + z * 1.15, "#f4db98");
+        if (z > 0.76) glow(x, p, 8, "#ffcf817a");
+      }
+      c.globalAlpha = 1;
+    }
+    function shore(x, y, s, side) {
+      c.save();
+      c.translate(x, y);
+      c.scale(s * side, s);
+      path("M-40 29Q-30 21 -10 18L-8 1Q65 -3 106 -14Q180 -15 245 21L110 27Z", "#071b25");
+      for (let i = 0; i < 34; i++) {
+        const [u, v, z] = specks[i];
+        dot(18 + 170 * u, 8 - v * 29 * sin(u * Math.PI), 8 + z * 13, "#071b25");
+      }
+      for (let i = 0; i < 20; i++) {
+        const [u, v, z, k] = specks[i];
+        rect(-54 + u * 190 + 6 * sin(t + k), 30 + v * 15, 5 + z * 32, 1.3, "#c5e3ce42");
+      }
+      c.restore();
+    }
+    // Landmarks follow the same river across the whole page.
+    if (visible(palace)) {
+      const x = w * (small ? 0.68 : 0.715),
+        s = Math.min((w * (small ? 0.58 : 0.47)) / 710, 1.01);
+      const p = palace - parallax(palace, 16);
+      c.save();
+      c.translate(x, p);
+      c.scale(1, 0.11);
+      glow(0, 0, s * 468, "#07191ee8");
+      c.restore();
+      for (const side of [-1, 1]) shore(x + side * 348 * s, p - 11 * s, s * 0.68, side);
+      gate(x, p, s);
+      rect(x - 356 * s, p - 2 * s, 712 * s, 9 * s, "#101c23");
+      rect(x - 356 * s, p, 712 * s, 1.6 * s, "#d6aa6c99");
+      for (let j = -2; j <= 2; j++) {
+        for (let i = 0; i < 11; i++) {
+          const [u, v, z, k] = specks[11 * (j + 2) + i];
+          c.globalAlpha = (1 - v) * 0.65;
+          rect(
+            x + (j * 122 + (u - 0.5) * 32 + 5 * sin(t + k)) * s,
+            p + (9 + v * 38) * s,
+            (4 + z * 15) * s,
+            1.25,
+            "#ecc28b",
+          );
+        }
+      }
+      c.globalAlpha = 1;
+    }
+    if (visible(span)) {
+      const length = w * (small ? 0.82 : 0.65),
+        p = span - parallax(span, 15);
+      const startX = w * (small ? 0.15 : 0.31);
+      shore(startX, p - 22, length / 840, -1);
+      shore(startX + length, p - 22, length / 840, 1);
+      bridge(startX, p - 22, length, t);
+      boat(w * 0.73 + 10 * sin(t * 0.23), p + 26, Math.min(0.82, w / 880), t);
+    }
+    if (visible(pond)) {
+      const x = w * (small ? 0.36 : 0.29),
+        y = pond - parallax(pond, 18),
+        s = Math.min(1, w / 750);
+      conicalHat(x, y - 4, s);
+      for (const [a, b, z] of [
+        [-134, 1, 0.76],
+        [-101, 18, 0.98],
+        [84, 9, 0.71],
+        [164, 15, 1.19],
+        [213, 12, 0.65],
+      ])
+        lotus(x + a * s, y + b, z * s, t + a);
+    }
+    if (visible(end)) {
+      const p = end - parallax(end, 12),
+        s = Math.min(1, w / 720);
+      const x = w * (small ? 0.82 : 0.418);
+      shore(x - 38 * s, p - 22, s, 1);
+      pagoda(x, p - 22, s * 0.72);
+      boat(w * (small ? 0.36 : 0.245) + sin(t * 0.25) * 14, p + 28, s * 0.94, t);
+      fleet(w, p, small ? 116 : 168, t);
+    }
+    const shadow = c.createLinearGradient(0, 0, w, 0);
+    shadow.addColorStop(0, "#040c16a1");
+    shadow.addColorStop(0.48, "#060d1936");
+    shadow.addColorStop(1, "#0509182e");
+    rect(0, y0, w, y1 - y0, shadow);
+    c.restore();
   }
-  return { opening, landscape };
+  return { opening, painting };
 })();

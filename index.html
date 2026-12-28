@@ -26,6 +26,7 @@
     <script src="app.js" defer></script>
     <script src="hue.js" defer></script>
     <script src="experience.js" defer blocking="render"></script>
+    <script src="pendant.js" defer></script>
   </head>
   <body id="top">
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -70,35 +71,167 @@
         </div>
       </div>
     </header>
-    <main>
+    <main class="journey">
+      <canvas id="panorama" aria-hidden="true"></canvas>
       <section class="hero" id="about" aria-labelledby="profile-name">
         <div class="sky" aria-hidden="true"><canvas id="river"></canvas></div>
         <div class="wrap intro">
           <div class="identity">
-            <figure class="arch">
-              <div class="portrait">
-                <img
-                  src="assets/thang.jpeg"
-                  width="1086"
-                  height="1086"
-                  alt="Phạm Nhật Thắng"
-                  fetchpriority="high"
-                  decoding="async"
-                />
-              </div>
-              <svg class="lotus" viewBox="0 0 260 58" aria-hidden="true">
-                <g stroke-width="1.2">
-                  <path d="M3 38h74q14 0 22 5m62 0q8-5 22-5h74M23 42h49m116 0h49" />
+            <button
+              type="button"
+              class="hanger"
+              aria-label="Drag or swing the portrait of Phạm Nhật Thắng"
+              aria-describedby="portrait-help"
+            >
+              <svg class="suspension" viewBox="0 0 260 310" aria-hidden="true">
+                <defs>
+                  <linearGradient id="gold" x2="0.8" y2="1">
+                    <stop stop-color="#c68137" />
+                    <stop offset=".22" stop-color="#ffdfa0" />
+                    <stop offset=".44" stop-color="#e7a65a" />
+                    <stop offset=".66" stop-color="#ffebae" />
+                    <stop offset="1" stop-color="#a76628" />
+                  </linearGradient>
+                  <radialGradient id="jade" cx=".3" cy=".24" r=".83">
+                    <stop stop-color="#d0ffcf" />
+                    <stop offset=".3" stop-color="#64c6a9" />
+                    <stop offset=".7" stop-color="#0a7b72" />
+                    <stop offset="1" stop-color="#043139" />
+                  </radialGradient>
+                  <linearGradient id="lacquer" x1="0" x2="1" y1="0" y2=".86">
+                    <stop stop-color="#380e17" />
+                    <stop offset=".24" stop-color="#972a25" />
+                    <stop offset=".5" stop-color="#54121e" />
+                    <stop offset=".82" stop-color="#86231c" />
+                    <stop offset="1" stop-color="#300c1b" />
+                  </linearGradient>
+                  <g id="finial">
+                    <path
+                      d="M0 -10L27 -9Q46 -5 59 -17Q55 -3 39 -1L0 1"
+                      fill="url(#lacquer)"
+                      stroke="url(#gold)"
+                      stroke-width="1.6"
+                    />
+                    <path
+                      d="M3 -14L22 -14Q28 -8 42 -9M14 -6H39L41 -9M53 -5q6 -9 3 -13M32 -1l4 6 4-6"
+                      stroke="#edb968"
+                      stroke-width="1.4"
+                    />
+                  </g>
+                </defs>
+                <g class="cord">
+                  <path class="braid" stroke="#5c1623" stroke-width="8" />
+                  <path class="braid" stroke="#ea4738" stroke-width="5.4" />
+                  <path class="braid" stroke="#6e1522" stroke-width="5.6" stroke-dasharray="2 4" />
                   <path
-                    fill="#0d1a24"
-                    d="M130 47Q108 52 89 26q14 0 22 5-7-7-7-18 13 2 19 13-3-11 7-22 10 11 7 22 6-11 19-13 0 11-7 18 8-5 22-5-19 26-41 21Z"
-                  />
-                  <path
-                    d="M130 46Q119 35 123 22M130 46Q141 35 137 22M105 15Q108 37 130 46 152 37 155 15M110 31q7 13 20 15 13-2 20-15M110 50l11 1m18 0 11-1M127 52l3 3 3-3-3-3Z"
+                    class="braid"
+                    stroke="#ffc870"
+                    stroke-width="2.1"
+                    stroke-dasharray="2 4"
+                    stroke-dashoffset="1"
                   />
                 </g>
+                <g class="silk-knot" transform="translate(130 30)" stroke="#961c23" stroke-width="5">
+                  <path
+                    id="loop"
+                    d="M0-14C-20-23 -17-5 0 0C17 5 20 23 0 14C-20 23-17 5 0 0C17-5 20-23 0-14ZM0-12L12 0 0 12-12 0Z"
+                  />
+                  <use href="#loop" stroke="#ffae57" stroke-width="1.3" />
+                  <circle r="6" fill="url(#jade)" stroke="#fad28d" stroke-width="1.2" />
+                </g>
+                <g class="anchor" transform="translate(130 1)">
+                  <use href="#finial" />
+                  <use href="#finial" transform="scale(-1 1)" />
+                  <path
+                    d="M0 -20L14 -7L0 6L-14 -7Z"
+                    fill="#68202a"
+                    stroke="url(#gold)"
+                    stroke-width="2"
+                  />
+                  <circle cy="-7" r="6" fill="url(#jade)" stroke="#ffdf8f" stroke-width="1.5" />
+                </g>
               </svg>
-            </figure>
+              <span class="pendant">
+                <span class="portrait"
+                  ><img
+                    src="assets/thang.jpeg"
+                    width="1086"
+                    height="1086"
+                    alt="Phạm Nhật Thắng"
+                    draggable="false"
+                    fetchpriority="high"
+                    decoding="async"
+                /></span>
+                <svg viewBox="0 0 260 265" class="filigree" aria-hidden="true">
+                  <defs>
+                    <g id="meander" stroke="#ffcf80" stroke-width="1.4">
+                      <path
+                        d="M88 16H48L15 49V81 M80 16V23H68v-4h5M42 41L26 57v12h-5V59h2M40 29l-8 8 5 5 19-19h8v-4h-6"
+                      />
+                      <path d="M38 30l7-7 5 5-17 17-5-5 6-6" />
+                      <path d="M96 17H102L106 20 102 23H96L92 20Z" fill="url(#gold)" />
+                    </g>
+                    <g id="bloom" stroke="#f7c979" stroke-width="1.3" fill="#6d1d24">
+                      <path
+                        d="M0 5Q-18 8-26-6Q-19-5-13-2Q-17-8-16-13Q-8-11-5-6Q-5-14 0-19Q5-14 5-6Q8-11 16-13Q17-8 13-2Q19-5 26-6Q18 8 0 5Z"
+                      />
+                      <path d="M-16-12Q-13 0 0 5Q-8-2-4-10M16-12Q13 0 0 5Q8-2 4-10" fill="none" />
+                      <circle r="3.6" fill="url(#jade)" />
+                    </g>
+                  </defs>
+                  <circle cx="130" cy="1" r="9" stroke="url(#gold)" stroke-width="4" />
+                  <path
+                    d="M47 12H213L248 47V197L213 232H47L12 197V47Z M53 27L27 53V191L53 217H207L233 191V53L207 27Z"
+                    fill-rule="evenodd"
+                    fill="url(#lacquer)"
+                    stroke="url(#gold)"
+                    stroke-width="2.5"
+                  />
+                  <path
+                    d="M51 24H209L236 51V193L209 220H51L24 193V51Z"
+                    stroke="#ffcf76"
+                    stroke-width=".85"
+                  />
+                  <use href="#meander" />
+                  <use href="#meander" transform="translate(260 0) scale(-1 1)" />
+                  <use href="#meander" transform="translate(0 244) scale(1 -1)" />
+                  <use href="#meander" transform="translate(260 244) scale(-1 -1)" />
+                  <path d="M19 85v74M241 85v74" stroke="#f3bb6c" stroke-width="1.4" />
+                  <path
+                    d="M19 113l5 9-5 9-5-9ZM241 113l5 9-5 9-5-9Z"
+                    fill="url(#jade)"
+                    stroke="#fad791"
+                    stroke-width="1.2"
+                  />
+                  <use href="#bloom" transform="translate(130 21)" />
+                  <use href="#bloom" transform="translate(130 222) scale(1 -1)" />
+                  <g class="tassel">
+                    <path d="M130 233v10" stroke="url(#gold)" stroke-width="3" />
+                    <circle
+                      cx="130"
+                      cy="241"
+                      r="4.8"
+                      fill="url(#jade)"
+                      stroke="#fcd28a"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="M127 246Q123 250 121 264L130 261L139 264Q137 250 133 246Z"
+                      fill="url(#lacquer)"
+                    />
+                    <path d="M130 246v15m-2-15-4 16m8-16 4 16" stroke="#ef5744" stroke-width="1.8" />
+                    <path d="M126 247h8m-9 2h10" stroke="#ffcd75" stroke-width="1.5" />
+                  </g>
+                </svg>
+              </span>
+            </button>
+            <span
+              id="portrait-help"
+              class="sr-only"
+              data-vi="Kéo khung ảnh rồi thả. Dùng phím mũi tên để đẩy ảnh, phím Escape để dừng."
+              >Drag and release the frame. Use the arrow keys to swing it or Escape to stop.</span
+            >
+
             <div class="hello">
               <div class="eyebrow"><i></i>Full-stack Developer</div>
               <h1 id="profile-name">
@@ -172,7 +305,7 @@
       </section>
       <section id="skills" class="wrap section">
         <div class="vista">
-          <canvas aria-hidden="true" data-view="gate"></canvas>
+          <span aria-hidden="true" data-view="gate"></span>
           <div class="title">
             <div>
               <div class="eyebrow"><i></i>02 <span data-vi="Kỹ năng">Skills</span></div>
@@ -187,7 +320,7 @@
 
       <section class="wrap section work" id="work">
         <div class="vista">
-          <canvas aria-hidden="true" data-view="bridge"></canvas>
+          <span aria-hidden="true" data-view="bridge"></span>
           <div class="eyebrow"><i></i>03 <span data-vi="Dự án tiêu biểu">Selected work</span></div>
           <div class="title">
             <h2 data-vi="Dự án">Projects</h2>
@@ -209,7 +342,7 @@
         >
       </section>
       <section id="contact">
-        <canvas aria-hidden="true" data-view="river"></canvas>
+        <span aria-hidden="true" data-view="river"></span>
         <div class="wrap contact-layout">
           <div>
             <div class="eyebrow"><i></i>04 <span data-vi="Liên hệ">Contact</span></div>

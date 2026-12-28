@@ -4,6 +4,8 @@
 
 A bilingual, static portfolio with six interactive case studies, led by [PBL6 · INNOIR Streetwear](https://pham-nhat-thang.vercel.app/project.html?project=innoir). Open index.html in a browser. The site uses local assets and has no build step or external runtime dependencies.
 
+Drag the portrait with a mouse or a finger, then release it to let it swing. You can also tap the frame or focus it and use the arrow keys. Escape stops the swing. The cord, frame and tassel move independently in pendant.js. Reduced motion keeps direct dragging available and stops the animation on release.
+
 ## Editing
 
 The three-second introduction runs once per tab on the first unanchored visit. Replay it from the hero or [open the intro directly](https://pham-nhat-thang.vercel.app/?intro=1). Reduced motion skips the opening. The scrolling landscapes and opening share the procedural artwork in hue.js. The entire transition runs on the introDuration timeline in experience.js.

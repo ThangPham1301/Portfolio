@@ -79,9 +79,9 @@ const interludes = ["lotus", "mountains"].map((view) => {
   const el = document.createElement("div");
   el.className = "interlude " + view;
   el.setAttribute("aria-hidden", "true");
-  const canvas = document.createElement("canvas");
-  canvas.dataset.view = view;
-  el.append(canvas);
+  const marker = document.createElement("span");
+  marker.dataset.view = view;
+  el.append(marker);
   return el;
 });
 function renderGallery() {

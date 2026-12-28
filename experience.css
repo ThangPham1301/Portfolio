@@ -312,7 +312,6 @@ nav a:hover:after {
 .capability,
 .contributions li,
 .blueprint,
-.portrait,
 #letter {
   isolation: isolate;
   position: relative;
@@ -321,7 +320,6 @@ nav a:hover:after {
 .capability:after,
 .blueprint:after,
 .contributions li:after,
-.portrait:after,
 #letter:after,
 .study .demo:after {
   position: absolute;
@@ -341,7 +339,6 @@ nav a:hover:after {
   opacity: 1;
 }
 .stage,
-.portrait img,
 .capability,
 .contributions li {
   transition:
@@ -353,9 +350,7 @@ nav a:hover:after {
 .contributions li.tracking {
   transform: perspective(980px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-3px);
 }
-.portrait.tracking img {
-  transform: scale(1.045);
-}
+
 .demo button:active:not(:disabled),
 .button:active {
   scale: 0.97;
@@ -1139,50 +1134,85 @@ html.still {
   align-items: center;
   gap: clamp(27px, 3.1vw, 52px);
 }
-.arch {
-  --arc: 50% 50% 18px 18px / 42% 42% 17px 17px;
+.hanger {
+  display: block;
+  position: relative;
+  z-index: 2;
   width: clamp(204px, 18.6vw, 286px);
-  aspect-ratio: 0.84;
-  padding: 7px;
-  background: linear-gradient(150deg, #d6bb711c, #11223366);
-  border: 1px solid #efcd84a1;
-  border-radius: var(--arc);
-  box-shadow:
-    0 16px 50px #0004,
-    0 0 68px #fab86c0e;
+  aspect-ratio: 260/310;
+  flex: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  outline-offset: 7px;
+  overflow: visible;
 }
-.arch:before {
-  content: "";
-  position: absolute;
-  inset: -6px -6px 19%;
-  border-radius: 50% 50% 0 0 / 53% 53% 0 0;
-  border: 1px solid #edbe7261;
-  border-bottom: none;
-  mask-image: linear-gradient(#000 54%, transparent);
+.hanger.held {
+  cursor: grabbing;
+  z-index: 4;
 }
-.arch .portrait {
-  height: 100%;
-  overflow: hidden;
-  border-radius: var(--arc);
-  border: 1px solid #edc4837d;
-}
-.arch .portrait img {
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-  object-position: 78% center;
-  border-radius: 0;
-}
-.lotus {
-  color: var(--gold);
-  width: 99%;
-  height: auto;
-  position: absolute;
-  left: 0.5%;
-  bottom: -6.6%;
-  filter: drop-shadow(0 1px 3px #080d16);
+.hanger > * {
   pointer-events: none;
 }
+.hanger:focus-visible {
+  outline: 2px solid var(--gold);
+  border-radius: 12px;
+}
+.hanger svg,
+.pendant {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  stroke: none;
+  fill: none;
+}
+.pendant {
+  aspect-ratio: 260/265;
+  transform-origin: 50% 0;
+  transform: translateY(24.15%);
+  filter: drop-shadow(0 10px 11px #020711bb);
+}
+.hanger .portrait {
+  display: block;
+  position: absolute;
+  inset: 9.43% 9.61% 17.36%;
+  clip-path: polygon(13% 0, 87% 0, 100% 13%, 100% 87%, 87% 100%, 13% 100%, 0 87%, 0 13%);
+  background: #142532;
+}
+.hanger .portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% 48%;
+  transform: scale(1.19);
+  transform-origin: 62% 48%;
+  border-radius: 0;
+}
+.filigree {
+  transition: filter 0.3s;
+}
+.hanger:is(:hover, :focus-visible, .held) .filigree {
+  filter: brightness(1.17) drop-shadow(0 0 5px #ffd88535);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 .hello .eyebrow {
   font-size: clamp(10px, 0.84vw, 13px);
   letter-spacing: 0.16em;
@@ -1271,36 +1301,22 @@ html.still {
   color: var(--green);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .arch {
+  .hanger {
     animation: portrait-enter 1.05s 0s var(--ease) backwards;
   }
-  .lotus {
-    animation: bloom 0.95s calc(0.34s + 0s) var(--ease) backwards;
-  }
+
   .hello .eyebrow {
     --gap: 0.055s;
   }
   .salute {
     --gap: 0.09s;
   }
-  .arch .portrait.tracking img {
-    transform: scale(1.05) translate(calc((50% - var(--mx)) * 0.03), calc((50% - var(--my)) * 0.03));
-  }
+
   @keyframes portrait-enter {
     from {
       opacity: 0;
       transform: translate3d(-12px, 24px, 0) scale(0.96);
       filter: blur(6px);
-    }
-  }
-  @keyframes bloom {
-    from {
-      opacity: 0;
-      clip-path: inset(0 50%);
-    }
-    to {
-      opacity: 1;
-      clip-path: inset(0 -5%);
     }
   }
 }
@@ -1311,7 +1327,7 @@ html.still {
   .intro {
     padding: 116px 0 86px;
   }
-  .arch {
+  .hanger {
     width: min(18.6vw, 30.5svh);
     min-width: 205px;
   }
@@ -1349,7 +1365,7 @@ html.still {
   .intro h1 {
     font-size: 5.65vw;
   }
-  .arch {
+  .hanger {
     width: 19vw;
   }
 }
@@ -1402,12 +1418,10 @@ html.still {
     gap: 5.6vw;
     position: relative;
   }
-  .arch {
+  .hanger {
     width: 34.5vw;
     max-width: 213px;
     flex: none;
-    aspect-ratio: 0.8;
-    padding: 4px;
   }
   .intro h1 {
     font-size: 8.7vw;
@@ -1771,49 +1785,61 @@ main {
   z-index: -2;
   mask-image: linear-gradient(transparent, #000 26% 75%, transparent);
 }
-.vista:before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 50%;
-  translate: -50%;
-  width: 100vw;
-  z-index: -1;
-  background: linear-gradient(90deg, #080d16fa 0, #080d16da 22%, transparent 57%);
-}
 .interlude [data-view] {
   height: calc(100% + 124px);
   top: -62px;
   mask-image: linear-gradient(transparent, #000 34% 69%, transparent 98%);
 }
-.interlude:after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 50%;
-  translate: -50%;
-  width: 100vw;
-  background: linear-gradient(90deg, transparent 40%, #080d16c9);
-}
-.mountains:after {
-  transform: scaleX(-1);
-}
 .project {
   z-index: 1;
 }
+
+.journey {
+  isolation: isolate;
+}
+#panorama {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  transition: filter 1.2s;
+}
+.journey:has(.hero.warm) #panorama {
+  filter: hue-rotate(-26deg) saturate(0.85);
+}
+.journey .project,
+.journey .capability {
+  background: linear-gradient(120deg, var(--glow, #141d2938), #070f1938), #08121fd4;
+  backdrop-filter: blur(7px);
+}
+.journey .section .title,
+.journey .rail,
+.journey #contact .wrap > div,
+.work .eyebrow {
+  text-shadow:
+    0 2px 8px #030914,
+    0 0 30px #030914bd;
+}
+.journey .rail {
+  background: linear-gradient(90deg, transparent, #09131edb 5% 95%, transparent);
+}
+.journey .vista {
+  isolation: auto;
+}
 #contact {
   border-top: 0;
-  background: #080d16;
-}
-#contact [data-view] {
-  mask-image: linear-gradient(transparent 10%, #000 73% 83%, transparent);
+  background: none;
 }
 #contact:before {
-  position: absolute;
   content: "";
+  position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    linear-gradient(180deg, #080d16e6, #080d1690 42%, transparent 72%),
-    linear-gradient(90deg, transparent 33%, #080d16ce 72%);
+  background: linear-gradient(transparent, #060e1980 31%, transparent 68%, #080d16);
 }
 .contact-layout > div {
   padding-top: 18px;
@@ -1825,7 +1851,7 @@ main {
   }
   #contact:before {
     height: 505px;
-    background: linear-gradient(#080d16, #080d16aa 48%, transparent 75%);
+    background: linear-gradient(transparent, #080d1699 42%, transparent 76%);
   }
   .contact-layout > div {
     padding-top: 0;
@@ -1839,9 +1865,7 @@ main {
   .vista .title {
     gap: 15px;
   }
-  .vista:before {
-    background: linear-gradient(90deg, #080d16ea 0%, #080d16a3 30%, transparent 66%);
-  }
+
   .vista .textlink {
     font-size: 12px;
     gap: 6px;
@@ -1854,9 +1878,7 @@ main {
     height: calc(100% + 60px);
     top: -30px;
   }
-  .interlude:after {
-    background: linear-gradient(90deg, transparent 40%, #080d164d);
-  }
+
   #skills {
     padding-bottom: 26px;
   }
@@ -1899,9 +1921,7 @@ main {
   .vista [data-view] {
     top: 20px;
   }
-  .vista:before {
-    background: linear-gradient(90deg, #080d16ac 0%, transparent 48%);
-  }
+
   .vista .title h2,
   .vista .eyebrow {
     text-shadow: 0 2px 10px #080d16;

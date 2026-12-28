@@ -75,6 +75,7 @@ function finishOpening() {
   for (const el of document.querySelectorAll("body>header,body>main,body>footer,body>a"))
     el.inert = false;
   if (replay) $("#replay").focus({ preventScroll: true });
+  document.dispatchEvent(new Event("introend"));
 }
 function greet(replay = false) {
   if (!hero || still || opening) return;
@@ -220,7 +221,7 @@ document.addEventListener(
   (e) => {
     if (still || !precise.matches || e.pointerType === "touch") return;
     const card = e.target.closest(
-      ".project,.capability,.portrait,.study-top .demo,.blueprint,.contributions li,#letter",
+      ".project,.capability,.study-top .demo,.blueprint,.contributions li,#letter",
     );
     if (card !== previousCard) resetCard();
     if (!card) return;
@@ -410,18 +411,78 @@ function river(c, w, h, time, m) {
   }
   c.globalAlpha = 1;
 }
+// Keep the panorama in document space, independent of the viewport's pixel height.
+function mountPainting() {
+  const canvas = $("#panorama");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const points = [...document.querySelectorAll("[data-view]")];
+  let w = 0,
+    h = 0,
+    edge,
+    stops = [],
+    last = 0,
+    time = 0,
+    frameId = 0,
+    timer = 0;
+  function measure() {
+    const view = canvas.getBoundingClientRect();
+    const scale = Math.min(devicePixelRatio, 1.35, 1900 / Math.max(view.width, 1));
+    w = view.width;
+    h = view.height;
+    if (!w || !h) return;
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const first = hero.getBoundingClientRect();
+    edge = first.bottom + scrollY - Math.min(155, first.height * 0.165);
+    stops = points.map((el) => {
+      const r = el.getBoundingClientRect();
+      const anchor =
+        el.dataset.view === "lotus" ? 0.65 : el.dataset.view === "mountains" ? 0.57 : 0.723;
+      return r.top + scrollY + r.height * anchor;
+    });
+    schedule();
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!frameId && !document.hidden) frameId = requestAnimationFrame(paint);
+  }
+  function paint(now) {
+    frameId = 0;
+    if (!stops.length || document.hidden) return;
+    const y = scrollY;
+    if (!still) time += Math.min(0.09, (now - last) / 1000);
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    if (y + h <= edge) return;
+    Hue.painting(ctx, w, h, time, y, stops, !still);
+    if (y < edge + 145) {
+      const fade = ctx.createLinearGradient(0, edge - y, 0, edge - y + 145);
+      fade.addColorStop(0, "transparent");
+      fade.addColorStop(1, "#000");
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "source-over";
+    }
+    if (!still && !opening) timer = setTimeout(schedule, 58);
+  }
+  const observer = new ResizeObserver(measure);
+  for (const el of [canvas, hero, $("#skills"), $("#projects"), $("#contact")]) observer.observe(el);
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", measure);
+  addEventListener("pageshow", measure);
+  document.addEventListener("visibilitychange", schedule);
+  document.addEventListener("contentready", measure);
+  document.addEventListener("introend", schedule);
+  scenes.push({ draw: schedule });
+  measure();
+}
 setMotion(still);
 onRender();
 greet();
 if (hero) {
   scene($("#river"), river);
-  for (const canvas of document.querySelectorAll("[data-view]")) {
-    scene(canvas, (ctx, w, h, time, mouse) => {
-      const bounds = canvas.getBoundingClientRect();
-      const offset = still
-        ? 0
-        : Math.max(-1, Math.min(1, (bounds.top + h * 0.5 - innerHeight * 0.5) / innerHeight)) * 38;
-      Hue.landscape(canvas.dataset.view, ctx, w, h, time, offset + mouse.y * 7);
-    });
-  }
+  mountPainting();
 }
