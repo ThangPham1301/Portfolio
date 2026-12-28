@@ -31,6 +31,7 @@
       );
     </script>
     <link rel="icon" type="image/svg+xml" href="assets/mark.svg?v=2" />
+    <link rel="preload" href="assets/hue.svg" as="image" />
     <link rel="stylesheet" href="assets/fonts/fonts.css" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="experience.css" />
@@ -97,7 +98,10 @@
     <main class="journey">
       <canvas id="panorama" aria-hidden="true"></canvas>
       <section class="hero" id="about" aria-labelledby="profile-name">
-        <div class="sky" aria-hidden="true"><canvas id="river"></canvas></div>
+        <div class="sky" aria-hidden="true">
+          <div class="twilight"></div>
+          <canvas id="river"></canvas>
+        </div>
         <div class="wrap intro">
           <div class="identity">
             <button

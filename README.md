@@ -12,7 +12,9 @@ The cord, frame and tassel share a physics simulation in pendant.js. The moonlig
 
 The gallery opens with three full-width projects, followed by a two-column grid. It stacks on small screens. The river is a continuous decorative background. Its route is measured across the gallery in experience.js, independently of individual project cards. Use the sun or moon in the header to switch the lighting and the T monogram while scrolling.
 
-The introduction plays on new visits and reloads. It counts three seconds of visible tab time. Returning from a case study, history navigation and reduced motion skip the opening. Replay it from the hero or [open the intro directly](https://pham-nhat-thang.vercel.app/?intro=1). The scrolling landscapes and opening share the procedural artwork in hue.js.
+The introduction plays on new visits and reloads. It counts three seconds of visible tab time. Returning from a case study, history navigation and reduced motion skip the opening. Replay it from the hero or [open the intro directly](https://pham-nhat-thang.vercel.app/?intro=1).
+
+The intro and the hero use the same landscape in assets/hue.svg. The lights and floating lanterns on the river canvas keep moving while experience.js pulls the view back and reveals the portrait. The lighting settles on the visitor’s saved setting before the text appears.
 
 - Edit the introduction and contact links in index.html. The default text is English. Vietnamese translations use data-vi.
 - Edit the skill cards and interactive project diagrams in architecture.js. The technology rail uses the icons in app.js.

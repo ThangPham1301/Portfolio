@@ -83,12 +83,48 @@ $("#effects").onclick = () => {
 reduce.addEventListener("change", () => setMotion(reduce.matches || preference("motion") === "off"));
 const introDuration = 3000;
 let animation, expiry, autoDismiss;
+const sky = $(".sky");
+const narrowSky = matchMedia("(max-width: 760px)");
+
+// Pan the live hero itself. Its layout box stays put, even during the camera move.
+function frameOpening(p) {
+  const step = (from, to) => {
+    const n = Math.min(1, Math.max(0, (p - from) / (to - from)));
+    return n * n * (3 - 2 * n);
+  };
+  const h = opening.clientHeight;
+  const top = hero.getBoundingClientRect().top + sky.offsetTop;
+  const height = sky.offsetHeight;
+  const narrow = narrowSky.matches;
+  // Deep links can open below the portrait. Avoid panning across the whole document.
+  const offscreen = top + height < h * 0.35;
+  const travel = offscreen ? 1 : 1 - step(0.46, narrow ? 0.91 : 0.98);
+  const focus = 1 - step(0, 0.52);
+  const scale = 1 + travel * ((narrow ? 0.48 : 0.2) + focus * 0.12);
+  const targetY = narrow
+    ? h * (0.52 + focus * 0.07)
+    : Math.min(h * (0.375 + focus * 0.06), height * 0.395 * scale);
+  const dy = (targetY - top - 0.395 * height) * travel;
+  const light = step(0.23, 0.67);
+  const reveal = step(0.72, 0.99);
+  sky.style.transform = `translate3d(0, ${dy}px, 0) scale(${scale})`;
+  sky.style.setProperty("--dusk", warm ? light : 1 - light);
+  sky.style.setProperty("--twilight", 4 * light * (1 - light));
+  sky.style.opacity = offscreen ? 1 - reveal : 1;
+  doc.style.setProperty("--reveal", reveal);
+}
 function finishOpening() {
   if (!opening) return;
   const replay = opening.replay;
   cancelAnimationFrame(animation);
   clearTimeout(expiry);
   autoDismiss.abort();
+  doc.classList.remove("in-film");
+  doc.style.removeProperty("--reveal");
+  sky.style.removeProperty("transform");
+  sky.style.removeProperty("--dusk");
+  sky.style.removeProperty("--twilight");
+  sky.style.removeProperty("opacity");
   opening.remove();
   opening = null;
   for (const el of document.querySelectorAll("body>header,body>main,body>footer,body>a"))
@@ -97,7 +133,7 @@ function finishOpening() {
   document.dispatchEvent(new Event("introend"));
 }
 function greet(replay = false) {
-  if (!hero || still || opening) return;
+  if (!hero || !sky || still || opening) return;
   const url = new URL(location.href);
   const requested = url.searchParams.get("intro") === "1";
   const navigation = performance.getEntriesByType("navigation")[0];
@@ -118,18 +154,14 @@ function greet(replay = false) {
   opening.className = "overture";
   opening.setAttribute("role", "dialog");
   opening.setAttribute("aria-label", t("Huế in three seconds", "Huế trong ba giây"));
-  opening.innerHTML = `<canvas aria-hidden="true"></canvas><div class="film-credit">
+  opening.innerHTML = `<div class="film-credit">
   <strong>Huế</strong><span>Phạm Nhật Thắng</span></div>
   <button type="button">${t("Skip intro", "Bỏ qua intro")} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l10 7-10 7ZM19 5v14"/></svg></button><i></i>`;
-  const canvas = opening.querySelector("canvas"),
-    ctx = canvas.getContext("2d");
-  if (!ctx) {
-    opening = null;
-    return;
-  }
   opening.style.setProperty("--duration", introDuration + "ms");
   opening.classList.add("paused");
   document.body.append(opening);
+  doc.classList.add("in-film");
+  frameOpening(0);
   for (const el of document.querySelectorAll("body>header,body>main,body>footer,body>a"))
     el.inert = true;
   const skip = opening.querySelector("button");
@@ -162,16 +194,7 @@ function greet(replay = false) {
       finishOpening();
       return;
     }
-    const w = opening.clientWidth,
-      h = opening.clientHeight,
-      d = Math.min(1.5, devicePixelRatio);
-    if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) {
-      canvas.width = Math.round(w * d);
-      canvas.height = Math.round(h * d);
-      ctx.setTransform(d, 0, 0, d, 0, 0);
-    }
-    ctx.clearRect(0, 0, w, h);
-    Hue.opening(ctx, w, h, p, warm);
+    frameOpening(p);
     animation = requestAnimationFrame(draw);
   }
   // A link may open in a background tab. Count only time the visitor can see.
@@ -386,7 +409,7 @@ function mountRiver() {
     cancelAnimationFrame(tick);
     if (!active || document.hidden || !w || !h) return;
     if (still || now - last >= 31 || !last) {
-      if (!still && !opening && last) time += Math.min(0.08, (now - last) / 1000);
+      if (!still && last) time += Math.min(0.08, (now - last) / 1000);
       last = now;
       mouse.x = still ? 0 : mouse.x + (mouse.dx - mouse.x) * 0.1;
       mouse.y = still ? 0 : mouse.y + (mouse.dy - mouse.y) * 0.1;
@@ -397,7 +420,7 @@ function mountRiver() {
       Hue.riverLights(ctx, time, mouse, !still, w);
       ctx.restore();
     }
-    if (!still && !opening) tick = requestAnimationFrame(draw);
+    if (!still) tick = requestAnimationFrame(draw);
   }
   new ResizeObserver(([entry]) => {
     w = entry.contentRect.width;
@@ -418,10 +441,6 @@ function mountRiver() {
     draw();
   }).observe(canvas);
   document.addEventListener("visibilitychange", () => draw());
-  document.addEventListener("introend", () => {
-    last = 0;
-    draw();
-  });
   scenes.push({ draw });
 }
 // Keep the panorama in document space, independent of the viewport's pixel height.

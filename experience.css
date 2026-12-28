@@ -962,18 +962,6 @@ nav a:hover:after {
   .intro .facts {
     --gap: 0.36s;
   }
-  .hero-foot {
-    animation: arrive 0.7s calc(0.4s + 0s) backwards;
-  }
-  .sky {
-    animation: sky-in 1.8s 0s var(--ease) backwards;
-  }
-  @keyframes sky-in {
-    from {
-      opacity: 0.28;
-      scale: 1.045;
-    }
-  }
 }
 html.still {
   scroll-behavior: auto;
@@ -1611,17 +1599,51 @@ html.still {
   position: fixed;
   inset: 0;
   z-index: 24;
-  background: #080d16;
   isolation: isolate;
   overflow: hidden;
   animation: film var(--duration) linear both;
 }
-.overture canvas {
+/* The film contains only titles and mist. The river belongs to the page throughout. */
+.in-film .hero {
+  overflow: visible;
+}
+.in-film .sky {
+  transform-origin: 100% 39.5%;
+  will-change: transform;
+}
+.in-film .sky::before {
+  opacity: calc(var(--dusk, 0) * 0.94);
+  transition: none;
+}
+.in-film .twilight {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -2;
+  mix-blend-mode: color;
+  background: linear-gradient(#323267 8%, #8f61a3 34%, #ff9673 54%, #583d83 82%);
+  opacity: var(--twilight, 0);
+  will-change: opacity;
+}
+.in-film .sky::after {
+  opacity: calc(var(--dusk, 0) * 0.68);
+  transition: none;
+}
+.in-film :is(body > header, .intro, .hero-foot, .journey > :not(.hero), body > footer, #to-top),
+.in-film .hero::before {
+  opacity: var(--reveal, 0);
+}
+.in-film .intro {
+  translate: 0 calc((1 - var(--reveal, 0)) * 16px);
+}
+@media (max-width: 760px) {
+  .in-film .sky {
+    transform-origin: 58% 39.5%;
+  }
+  .in-film .sky::after {
+    opacity: 0;
+  }
+  .in-film .intro .facts {
+    opacity: clamp(0, calc(var(--reveal) * 2.5 - 1.5), 1);
+  }
 }
 .overture.paused,
 .overture.paused:before,
@@ -1655,6 +1677,15 @@ html.still {
   position: absolute;
   top: max(24px, env(safe-area-inset-top));
   right: 5%;
+  animation: dismiss var(--duration) linear both;
+}
+@keyframes dismiss {
+  0%, 63% {
+    opacity: 1;
+  }
+  72%, 100% {
+    opacity: 0;
+  }
 }
 .overture button:hover,
 #replay:hover {
@@ -1719,7 +1750,7 @@ html.still {
 }
 @keyframes film {
   0%,
-  80% {
+  70% {
     opacity: 1;
   }
   100% {
@@ -1741,13 +1772,13 @@ html.still {
     opacity: 0;
     filter: blur(6px);
   }
-  44%,
-  76% {
+  39%,
+  58% {
     transform: none;
     opacity: 1;
     filter: blur(0);
   }
-  95%,
+  75%,
   100% {
     transform: translateY(-14px);
     opacity: 0;

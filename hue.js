@@ -3,24 +3,17 @@ const Hue = (() => {
   const tau = 2 * Math.PI,
     { sin, cos } = Math;
   const clamp = (v) => Math.min(1, Math.max(0, v));
-  const ease = (v) => 1 - (1 - clamp(v)) ** 3;
   let seed = 1301;
   function random() {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   }
   const specks = Array.from({ length: 360 }, () => [random(), random(), random(), random() * tau]);
-  // Shared by the introduction and the scrolling river. 0 is moonlight, 1 is sunset.
-  function palette(dusk) {
-    return (a, b, twilight) => {
-      if (dusk === 0) return a;
-      if (dusk === 1) return b;
-      let t = dusk;
-      if (twilight) {
-        if (t < 0.5) b = twilight;
-        else a = twilight;
-        t = (t * 2) % 1;
-      }
+  // The scrolling river interpolates from moonlight to sunset.
+  function palette(t) {
+    return (a, b) => {
+      if (t === 0) return a;
+      if (t === 1) return b;
       const rgb = [1, 3, 5].map((i) =>
         Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t),
       );
@@ -74,82 +67,6 @@ const Hue = (() => {
     draw();
     c.restore();
   }
-  function sky(w, h, time, x, y, mix, dusk) {
-    rect(
-      0,
-      0,
-      w,
-      h,
-      grad(
-        0,
-        h,
-        mix("#070d19", "#1b1036"),
-        mix("#0b1d30", "#531331", "#122740"),
-        mix("#143747", "#bb3746", "#45436d"),
-        mix("#236964", "#ff8735", "#d87971"),
-        mix("#8caa81", "#ffd596", "#ffc88e"),
-      ),
-    );
-    glow(x, y, h * 0.78, mix("#70dfbf", "#ff9129", "#ffa77d") + "88");
-    for (const [u, v, z, k] of specks) {
-      c.globalAlpha = (1 - 0.75 * dusk) * (0.5 + 0.34 * sin(time * 1.8 + k));
-      dot(u * w, h * v * 0.85, 0.3 + z * z * z * 1.1, "#fff8d7");
-    }
-    c.globalAlpha = 1;
-  }
-  function celestialDisc(x, y, r, mix) {
-    glow(x, y, r * 2.45, mix("#eaff9c", "#ffb339") + "80");
-    const disc = grad(
-      y - r,
-      2 * r,
-      mix("#f5ffd8", "#ffe7e9"),
-      mix("#def9b1", "#ffd191"),
-      mix("#88dca1", "#ff903b"),
-    );
-    dot(x, y, r, disc);
-    c.save();
-    c.strokeStyle = "#fafad533";
-    c.lineWidth = 1;
-    for (const d of [1.12, 1.2]) {
-      c.beginPath();
-      c.arc(x, y, r * d, 0, tau);
-      c.stroke();
-      c.setLineDash([3, 9]);
-    }
-    c.restore();
-  }
-  function hills(w, y, h, colors, shift, time) {
-    for (let i = 0; i < 4; i++) {
-      const offset = shift * (0.23 + i * 0.24);
-      const base = y - h * (0.7 - i * 0.175) + offset;
-      c.beginPath();
-      c.moveTo(0, y + 12);
-      for (let x = 0; x <= w + 4; x += 3) {
-        const u = x / w;
-        const ridge =
-          0.25 * sin(8 * u + i * 1.5) +
-          0.14 * cos(19 * u + i * 7) +
-          0.057 * sin(35 * u - 2 * i) +
-          0.025 * sin(101 * u + i) +
-          0.012 * cos(200 * u);
-        c.lineTo(x, Math.min(y, base + ridge * h * (1 - 0.14 * i) + sin(x * 13 + i * 41) * 1.25));
-      }
-      c.lineTo(w, y + 12);
-      c.closePath();
-      c.fillStyle = colors[i];
-      c.fill();
-      if (i < 3) {
-        for (let j = 0; j < 4; j++) {
-          const x = w * (0.15 + j * 0.3) + sin(time * 0.23 + i + j) * 46;
-          c.save();
-          c.translate(x, base + h * 0.06);
-          c.scale(1, 0.084);
-          glow(0, 0, w * 0.246, "#dcf8ee24");
-          c.restore();
-        }
-      }
-    }
-  }
   function pagoda(x, y, s, mix) {
     const wall = mix("#0a212a", "#2d101e");
     const face = mix("#173838", "#65252a");
@@ -182,32 +99,12 @@ const Hue = (() => {
       path("M-58 0H58L80 14H-80Z", roof);
     });
   }
-  function river(w, h, y, t, x, mix) {
-    const ripple = mix("#87d8db", "#ffb3ab", "#e3c5ff") + "26";
-    const glint = mix("#f3e594", "#ffd295");
-    const water = grad(
-      y,
-      h - y,
-      mix("#225d60", "#a44350", "#644366"),
-      mix("#112738", "#451938"),
-      mix("#080d16", "#180f29"),
-    );
-    rect(0, y, w, h - y, water);
-    for (const [u, v, z, k] of specks) {
-      const d = v * (h - y),
-        xx = x + (u - 0.5) * (w * 0.08 + d * 1.18) + 8 * sin(k + t * 1.2);
-      rect(w * u + sin(k + t) * 10, y + d, 3 + z * 38, 0.5 + z, ripple);
-      c.globalAlpha = (1 - v) * (0.38 + 0.26 * cos(t * 3 + k));
-      rect(xx, y + d, 2 + z * 22, 0.62 + z * 1.2, glint);
-    }
-    c.globalAlpha = 1;
-  }
-  function bridge(x, y, w, t, progress = 1) {
-    // Six steel spans, with the deck lighting up from left to right.
+  function bridge(x, y, w, t) {
+    // Six steel spans and the reflections of the deck lights.
     const s = w / 6;
     c.save();
     c.beginPath();
-    c.rect(x - 5, y - s * 0.52, (w + 10) * progress, s * 1.12);
+    c.rect(x - 5, y - s * 0.52, w + 10, s * 1.12);
     c.clip();
     for (let i = 0; i < 6; i++) {
       at(x + i * s, y, s / 140, () => {
@@ -223,12 +120,10 @@ const Hue = (() => {
         for (let j = 0; j < 5; j++) {
           const a = j * 28,
             phase = (5 * i + j) * 3.2;
-          const b = clamp((progress - (i + j / 5) / 6) * 18);
-          if (!b) continue;
-          glow(a, -3, 14 * b, "#ffd078c2");
-          dot(a, -3, 2.4 * b, "#fff4ba");
+          glow(a, -3, 14, "#ffd078c2");
+          dot(a, -3, 2.4, "#fff4ba");
           for (let j = 0; j < 7; j++) {
-            c.globalAlpha = b * (0.47 - j * 0.05);
+            c.globalAlpha = 0.47 - j * 0.05;
             rect(a - 4 + 3 * sin(2 * t + phase + j), 34 + j * 3, 5 + 3 * cos(t + j), 1.3, "#ffcb7b");
           }
           c.globalAlpha = 1;
@@ -236,7 +131,6 @@ const Hue = (() => {
       });
     }
     c.restore();
-    if (progress > 0 && progress < 1) glow(x + w * progress, y, 48, "#ffe080e6");
   }
   function boat(x, y, s, t) {
     at(
@@ -376,44 +270,6 @@ const Hue = (() => {
     [1482, 606, 0.55],
     [1534, 705, 1.5],
   ];
-  function opening(ctx, w, h, p, warm) {
-    c = ctx;
-    // Settle into the selected lighting before the film dissolves at 80%.
-    const phase = clamp((p - 0.26) / 0.42);
-    const blend = phase * phase * (3 - 2 * phase);
-    const dusk = warm ? blend : 1 - blend;
-    const mix = palette(dusk);
-    const ridges = [
-      mix("#397676", "#c5543e", "#94556e"),
-      mix("#20575d", "#87303a", "#513960"),
-      mix("#113443", "#4d1728", "#27254a"),
-      mix("#081e2d", "#230e21", "#111934"),
-    ];
-    const t = 3 * p,
-      wide = w > h * 1.05,
-      y = h * 0.69;
-    const r = Math.min(w * 0.207, h * 0.148),
-      x = w * (wide ? 0.67 : 0.57);
-    const rise = ease((p - 0.035) / 0.43),
-      my = y - r * 0.2 - rise * ((wide ? r * 1.48 : h * 0.202) - dusk * r * 0.28);
-    c.save();
-    const zoom = 1 + 0.038 * p + 0.09 * p ** 8;
-    c.translate(x, my);
-    c.scale(zoom, zoom);
-    c.translate(-x, -my);
-    sky(w, y, t, x, my, mix, dusk);
-    celestialDisc(x, my, r, mix);
-    hills(w, y, h * (wide ? 0.214 : 0.16), ridges, 32 * (1 - rise), t);
-    const s = Math.min(h / 820, w / 950);
-    const bank = w * (wide ? 0.832 : 0.855);
-    pagoda(bank, y - 17 * s, s * 1.1, mix);
-    river(w, h, y, t, x, mix);
-    const span = Math.min(w * 0.86, h * 1.27);
-    bridge(bank - span, y - 27 * s, span, t, ease((p - 0.18) / 0.42));
-    boat(w * (wide ? 0.56 : 0.43) + w * 0.064 * p, h * 0.8, Math.min(w / 710, h / 750), t);
-    fleet(w, y + 8, h - y - 20, t);
-    c.restore();
-  }
   function roof(x, y, s) {
     at(x, y, s, () => {
       path(
@@ -960,5 +816,5 @@ const Hue = (() => {
     rect(0, y0, w, y1 - y0, shadow);
     c.restore();
   }
-  return { opening, painting, riverLights };
+  return { painting, riverLights };
 })();
