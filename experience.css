@@ -1671,9 +1671,12 @@ html.still {
   height: 2px;
   left: 0;
   right: 0;
-  background: linear-gradient(90deg, #5dcfbb, #ffdc93);
+  background: linear-gradient(90deg, #ff996b, #ffdc93, #5dcfbb);
   transform-origin: left;
   animation: reel var(--duration) linear both;
+}
+.sunset .overture i {
+  background: linear-gradient(90deg, #5dcfbb, #ffdc93, #ff996b);
 }
 .film-credit {
   position: absolute;
@@ -1754,7 +1757,7 @@ html.still {
   0% {
     background-color: #070f19;
   }
-  38%,
+  21%,
   100% {
     background-color: transparent;
   }

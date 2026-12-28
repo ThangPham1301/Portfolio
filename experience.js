@@ -3,6 +3,17 @@ const doc = document.documentElement;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const precise = matchMedia("(hover:hover) and (pointer:fine)");
 function preference(key, value) {
+  // Remember lighting across visits. Motion preferences are local to the tab.
+  if (key === "hue") {
+    try {
+      if (value === undefined) {
+        const saved = localStorage.getItem("thang-hue");
+        if (saved) return saved;
+      } else {
+        localStorage.setItem("thang-hue", value);
+      }
+    } catch {}
+  }
   try {
     if (value === undefined) return sessionStorage.getItem(key);
     sessionStorage.setItem(key, value);
@@ -160,7 +171,7 @@ function greet(replay = false) {
       ctx.setTransform(d, 0, 0, d, 0, 0);
     }
     ctx.clearRect(0, 0, w, h);
-    Hue.opening(ctx, w, h, p);
+    Hue.opening(ctx, w, h, p, warm);
     animation = requestAnimationFrame(draw);
   }
   // A link may open in a background tab. Count only time the visitor can see.
