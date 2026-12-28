@@ -1866,39 +1866,12 @@ main {
 .chapter.east {
   --slide: 36px;
 }
-.west .landmark {
+.west .scenery {
   order: 1;
 }
-.landmark {
-  display: grid;
-  justify-items: center;
-  align-items: end;
+.scenery {
   height: clamp(355px, 32vw, 480px);
   pointer-events: none;
-}
-.landmark span {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  color: var(--river-gold);
-  font:
-    italic 500 clamp(24px, 2.2vw, 36px)/1.35 "Lora Variable",
-    Georgia,
-    serif;
-  letter-spacing: -0.03em;
-  text-shadow:
-    0 2px 6px #050912,
-    0 0 25px #020613;
-}
-.landmark span:before,
-.landmark span:after {
-  content: "";
-  width: clamp(18px, 3vw, 50px);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, currentColor);
-}
-.landmark span:after {
-  scale: -1;
 }
 #skills,
 #work,
@@ -1987,8 +1960,70 @@ main {
   font-size: 13px;
 }
 #projects {
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(72px, 9vw, 148px);
+  gap: clamp(20px, 2vw, 32px);
+}
+#work {
+  max-width: 1120px;
+  padding-top: clamp(92px, 8.5vw, 118px);
+}
+.journey #projects .project {
+  background:
+    linear-gradient(130deg, var(--river-sheen), transparent 65%),
+    color-mix(in srgb, var(--river-panel) 82%, transparent);
+  backdrop-filter: blur(9px) saturate(0.88);
+}
+.journey .innoir:before {
+  inset: 0;
+}
+@media (min-width: 761px) {
+  #projects .project:is(.p0, .p1) {
+    display: grid;
+    grid-column: 1/-1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #projects .project.p1 .copy {
+    order: -1;
+  }
+  #projects :is(.p0, .p1) h3 {
+    font-size: clamp(34px, 3.4vw, 49px);
+  }
+  #projects :is(.p0, .p1) .copy {
+    justify-content: center;
+    padding: clamp(22px, 3vw, 44px);
+  }
+  #projects :is(.p0, .p1) .demo {
+    border-bottom: 0;
+  }
+  #projects .p0 .demo {
+    border-right: 1px solid var(--river-rim);
+  }
+  #projects .p1 .demo {
+    border-left: 1px solid var(--river-rim);
+  }
+  #projects .project:not(.p0, .p1) .demo {
+    min-height: 362px;
+  }
+  #projects .project:not(.p0, .p1) .explore {
+    margin-top: auto;
+  }
+  #projects .project:not(.p0, .p1) h3 {
+    font-size: clamp(26px, 2.2vw, 34px);
+  }
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  #projects .project .demo {
+    padding-inline: 14px;
+  }
+  #projects .project .copy {
+    padding: 20px;
+  }
+  #projects .project p {
+    font-size: 14px;
+  }
+  #projects .tags span {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
 }
 .journey .project,
 .journey .capability,
@@ -2127,45 +2162,32 @@ main {
   .chapter .reveal.waiting:not(:focus-within):not(:target) {
     translate: var(--slide) 16px;
   }
-  .chapter .landmark .reveal.waiting:not(:focus-within):not(:target) {
-    translate: calc(-1 * var(--slide)) 10px;
-  }
 }
 @media (max-width: 900px) {
   .chapter {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
-  .west .landmark {
+  .west .scenery {
     order: 0;
   }
-  .landmark {
-    height: clamp(288px, 62vw, 418px);
+  .scenery {
+    height: clamp(255px, 52vw, 345px);
     width: min(88%, 520px);
   }
-  .west .landmark,
-  .east > :not(.landmark) {
+  .west .scenery,
+  .east > :not(.scenery) {
     justify-self: end;
   }
-  .chapter > :not(.landmark) {
+  .chapter > :not(.scenery) {
     width: min(94%, 560px);
-  }
-  .landmark span {
-    font-size: clamp(21px, 4vw, 27px);
-    gap: 10px;
   }
   #skills,
   #work,
   #contact {
     padding: 38px 0;
   }
-  .vista {
-    width: 94%;
-    margin-bottom: 0;
-  }
-  #projects {
-    gap: 54px;
-  }
+
   #light {
     width: 22px;
   }
@@ -2178,17 +2200,40 @@ main {
     padding-inline: 14px;
   }
 }
-@media (max-width: 530px) {
-  .chapter > :not(.landmark),
+@media (max-width: 760px) {
+  #work {
+    padding-top: 38px;
+    max-width: 590px;
+  }
   .vista {
+    width: 52%;
+    margin-bottom: 24px;
+  }
+  .vista .title {
+    gap: 8px;
+  }
+  .vista .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    gap: 7px;
+  }
+  .vista .eyebrow i {
+    width: 18px;
+  }
+  #projects .project h3 {
+    font-size: 28px;
+  }
+  #projects .project .copy {
+    padding: 21px;
+  }
+}
+@media (max-width: 530px) {
+  .chapter > :not(.scenery) {
     width: 97%;
   }
-  .landmark {
-    height: max(218px, 61vw);
+  .scenery {
+    height: max(190px, 52vw);
     width: 86%;
-  }
-  .landmark span {
-    font-size: clamp(17px, 4.9vw, 22px);
   }
   .journey .project .copy {
     padding: 20px;

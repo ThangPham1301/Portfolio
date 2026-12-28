@@ -204,7 +204,7 @@ function onRender() {
   observer?.disconnect();
   if (observer && !still) {
     const blocks = document.querySelectorAll(
-      "#work>.vista,.project,#skills .title,.capability,.contact-layout>*,.landmark span,.study-block,.pager",
+      "#work>.vista,.project,#skills .title,.capability,.contact-layout>*,.study-block,.pager",
     );
     for (const el of blocks) {
       if (!el.classList.contains("reveal") && el.getBoundingClientRect().top > innerHeight * 0.96)
@@ -440,15 +440,41 @@ function mountPainting() {
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     const first = hero.getBoundingClientRect();
     edge = first.bottom + scrollY - Math.min(155, first.height * 0.165);
-    stops = [...document.querySelectorAll("[data-view]")].map((el) => {
-      const r = el.getBoundingClientRect();
+    // The river spans the whole portfolio. No scene depends on an individual project.
+    const landscape = (selector, name) => {
+      const r = $(selector).getBoundingClientRect();
       return {
-        view: el.dataset.view,
+        view: name,
         x: r.left + r.width / 2,
-        y: r.top + scrollY + r.height * 0.56,
+        y: r.top + scrollY + r.height * 0.58,
         width: r.width,
       };
-    });
+    };
+    const gallery = $("#projects").getBoundingClientRect();
+    const start = gallery.top + scrollY;
+    const gutter = gallery.left;
+    const narrow = w <= 760;
+    const bridgeWidth = Math.min(gallery.width * 0.48, 530);
+    const lateral = Math.min(410, Math.max(185, gutter * 1.62));
+    const inset = Math.max(gutter * 0.5, Math.min(62, w * 0.095));
+    const bends = ["lotus", "mountains", "boats", "covered", "incense"].map((view, i) => ({
+      view,
+      x: i % 2 ? w - inset : inset,
+      y: start + gallery.height * (0.14 + 0.2 * i),
+      width: lateral,
+      background: true,
+    }));
+    stops = [
+      landscape("#skills .scenery", "gate"),
+      {
+        view: "bridge",
+        x: w - gutter - bridgeWidth * 0.46,
+        y: start - bridgeWidth * 0.14 - (narrow ? 20 : 10),
+        width: bridgeWidth,
+      },
+      ...bends,
+      landscape("#contact .scenery", "river"),
+    ];
     schedule();
   }
   function schedule() {

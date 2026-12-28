@@ -564,15 +564,17 @@ const Hue = (() => {
         deep,
       ),
     );
-    // Interpolate between the measured landscape centers. The river follows each bend
-    // even if a localized project description or a live demo changes height.
+    // Keep the river closer to the center than the scenery along the edges.
+    const channel = stops.map(({ x, background }) => (background ? 0.25 * w + 0.5 * x : x));
     function course(y) {
       let i = 0;
       while (i < stops.length - 1 && y > stops[i + 1].y) i++;
       const a = stops[i],
         b = stops[i + 1] || a;
       const f = clamp((y - a.y) / Math.max(1, b.y - a.y));
-      return a.x + (b.x - a.x) * f * f * (3 - 2 * f) + sin((y - first) / 109) * w * 0.034;
+      const left = channel[i],
+        right = channel[i + 1] ?? left;
+      return left + (right - left) * f * f * (3 - 2 * f) + sin((y - first) / 109) * w * 0.034;
     }
     const bank = (y, side) =>
       course(y) +
@@ -616,8 +618,9 @@ const Hue = (() => {
       // A broad moonlit disk over the hills, a low amber sun at dusk.
       if (["bridge", "mountains", "boats", "river"].includes(view)) {
         const a = view === "river" ? -86 : view === "boats" ? 150 : view === "mountains" ? -124 : 86;
-        const r = view === "mountains" ? 88 : 61;
-        at(x + a * s, horizon - (165 - 42 * dusk) * s, s, () => {
+        const r = view === "mountains" ? 88 : view === "bridge" ? 46 : 61;
+        const elevation = view === "bridge" ? 121 - 24 * dusk : 165 - 42 * dusk;
+        at(x + a * s, horizon - elevation * s, s, () => {
           glow(0, 0, r * 2.55, mix("#deffbd", "#ffb331") + "88");
           dot(0, 0, r, grad(-r, 2 * r, "#fff5cd", mix("#aee6c3", "#ff9736")));
           c.strokeStyle = "#fff7d53d";
@@ -791,6 +794,22 @@ const Hue = (() => {
       c.restore();
     }
 
+    // A continuous wash softens the scenery behind the gallery in both palettes.
+    const banks = stops.filter((stop) => stop.background);
+    if (banks.length) {
+      const start = banks[0].y - 245,
+        finish = banks.at(-1).y + 200;
+      const wash = grad(
+        start,
+        finish - start,
+        deep + "00",
+        deep + "56",
+        deep + "56",
+        deep + "56",
+        deep + "00",
+      );
+      rect(0, y0, w, y1 - y0, wash);
+    }
     const shadow = c.createLinearGradient(0, 0, w, 0);
     shadow.addColorStop(0, deep + "85");
     shadow.addColorStop(0.23, deep + "08");

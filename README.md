@@ -10,7 +10,7 @@ The cord, frame and tassel share a physics simulation in pendant.js. The moonlig
 
 ## Editing
 
-The home page pairs each section with a scene along the Perfume River. The artwork alternates sides on wide screens and sits above the corresponding content on smaller screens. Change project pairings and captions in the landscapes object in app.js. The control in the header switches between moonlight and sunset while you scroll.
+The gallery opens with two full-width projects, followed by a two-column grid. It stacks on small screens. The river is a continuous decorative background. Its route is measured across the gallery in experience.js, independently of individual project cards. Use the sun or moon in the header to switch the lighting while scrolling.
 
 The three-second introduction runs once per tab on the first unanchored visit. Replay it from the hero or [open the intro directly](https://pham-nhat-thang.vercel.app/?intro=1). Reduced motion skips the opening. The scrolling landscapes and opening share the procedural artwork in hue.js. The entire transition runs on the introDuration timeline in experience.js.
 

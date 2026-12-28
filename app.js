@@ -75,25 +75,14 @@ function updateRail() {
     ? t("Pause icons", "Dừng chuyển động")
     : t("Play icons", "Chạy biểu tượng");
 }
-const landscapes = {
-  innoir: ["bridge", "Trường Tiền Bridge", "Cầu Trường Tiền"],
-  "goi-hue": ["lotus", "The conical hat", "Nón bài thơ"],
-  "document-qa": ["mountains", "Ngự Bình Mountain", "Núi Ngự Bình"],
-  "spotify-mini": ["boats", "Perfume River", "Sông Hương"],
-  grabtutor: ["covered", "Thanh Toàn Bridge", "Cầu ngói Thanh Toàn"],
-  "smart-office": ["incense", "Thủy Xuân Incense Village", "Làng hương Thủy Xuân"],
-};
 function renderGallery() {
   $("#projects").innerHTML = projects
     .map((p, i) => {
-      const [view, en, vi] = landscapes[p.id];
-      return `<div class="chapter ${i % 2 ? "east" : "west"}">
-<div class="landmark ${view}" data-view="${view}"><span>${t(en, vi)}</span></div>
-<article id="${p.id}" class="project p${i}">
+      return `<article id="${p.id}" class="project p${i}">
  ${demo(p)}
  <div class="copy">${meta(p, i)}<h3><a href="${href(p)}">${p.title}</a></h3>
  <p>${p.brief[lang]}</p>${tags(p)}
- <a class="explore" href="${href(p)}" aria-label="${t("View project", "Xem dự án")} ${p.title}">${t("View project", "Xem dự án")}${icon("arrow")}</a></div></article></div>`;
+ <a class="explore" href="${href(p)}" aria-label="${t("View project", "Xem dự án")} ${p.title}">${t("View project", "Xem dự án")}${icon("arrow")}</a></div></article>`;
     })
     .join("");
   renderSkills();
