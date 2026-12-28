@@ -6,12 +6,14 @@
     <title>Phạm Nhật Thắng — Full-stack Developer</title>
     <meta
       name="description"
-      content="Phạm Nhật Thắng builds web and mobile applications with React, Next.js, React Native, Spring Boot and Django. Explore Gói Huế and other projects with links to the code."
+      content="Phạm Nhật Thắng builds web and mobile applications with React, Flutter and Python. Explore INNOIR Streetwear (PBL6), Gói Huế and four other projects."
     />
     <meta name="theme-color" content="#080d16" />
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="assets/fonts/fonts.css" />
     <link rel="stylesheet" href="style.css" />
+    <script src="projects.js" defer></script>
+    <script src="mockups.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body id="top">
@@ -57,9 +59,10 @@
             Phạm Nhật<br /><em>Thắng<span>.</span></em>
           </h1>
           <p
-            data-vi="Mình phát triển ứng dụng web và di động với React, React Native và xây dựng API bằng Spring Boot, Django."
+            data-vi="Mình phát triển web và ứng dụng di động với React và Flutter, xây dựng API bằng Python và Java."
           >
-            I build web and mobile apps with React and React Native, backed by Spring Boot and Django.
+            I build web and mobile apps with React and Flutter, and the APIs behind them with Python
+            and Java.
           </p>
           <div class="links">
             <a class="button bright" href="#work"
@@ -82,6 +85,7 @@
         <div id="projects"></div>
         <noscript
           ><p>
+            <a href="project.html?project=innoir">PBL6 · INNOIR Streetwear</a> ·
             <a href="https://github.com/ThangPham1301/TM-T">Gói Huế</a> ·
             <a href="https://github.com/ThangPham1301/RAG_BE_QLDA01">Document Q&amp;A</a> ·
             <a href="https://github.com/leminhkhai345/Spotify-Mini">Spotify Mini</a> ·
@@ -90,50 +94,120 @@
           </p></noscript
         >
       </section>
-      <section id="about" class="wrap section split">
-        <div>
-          <div class="eyebrow"><i></i><span data-vi="Giới thiệu">About me</span></div>
-          <h2 data-vi="Chào bạn, mình là Thắng.">Hi, I’m Thắng.</h2>
-        </div>
-        <div class="bio">
-          <p
-            data-vi="Mình thường bắt đầu từ một việc cụ thể mà người dùng cần làm. Với Gói Huế, câu hỏi là làm sao để khách theo dõi đơn hàng nếu họ chưa tạo tài khoản?"
-          >
-            One question shaped my work on Gói Huế. How could a shopper track an order without creating
-            an account?
-          </p>
-          <p
-            data-vi="Mình xây dựng màn hình tra cứu, nối với API Spring Boot và cho phép khách gửi yêu cầu hỗ trợ ngay trong đơn đã xác minh. Đó cũng là phần mình thích khi làm full-stack. Mình có thể theo một tính năng từ giao diện đến cơ sở dữ liệu."
-          >
-            I built the lookup screen, connected it to a Spring Boot API and added support requests
-            inside the verified order. That’s what I enjoy about full-stack work. I can follow a feature
-            from the interface all the way to the database.
-          </p>
+      <section class="wrap section" id="about">
+        <div class="about-layout">
+          <figure>
+            <img
+              src="assets/thang.jpeg"
+              width="1086"
+              height="1086"
+              alt="Phạm Nhật Thắng"
+              loading="lazy"
+            />
+          </figure>
+          <div>
+            <div class="eyebrow"><i></i><span data-vi="Giới thiệu">About me</span></div>
+            <h2 data-vi="Chào bạn, mình là Thắng.">Hi, I’m Thắng.</h2>
+            <p
+              data-vi="Mình học Công nghệ thông tin tại Trường Đại học Bách khoa, Đại học Đà Nẵng. Mình thích theo sát một tính năng từ lúc thiết kế màn hình đến khi dữ liệu được lưu trong hệ thống."
+            >
+              I study Information Technology at the University of Danang – University of Science and
+              Technology. I like taking a feature from the first screen to the database.
+            </p>
+            <p
+              data-vi="Ở INNOIR, mình làm ứng dụng Flutter cho khách hàng và nhân viên. Một bài toán mình trực tiếp xử lý là tính đúng số tiền hoàn khi khách trả một món trong đơn có nhiều mã giảm giá."
+            >
+              For INNOIR, I worked on the Flutter app for shoppers and staff. One problem I tackled was
+              how much to refund for a single returned item when several discounts applied to the
+              order.
+            </p>
+            <dl class="facts">
+              <div>
+                <dt data-vi="Thành phố">City</dt>
+                <dd data-vi="Đà Nẵng">Da Nang</dd>
+              </div>
+              <div>
+                <dt data-vi="Khóa học">Program</dt>
+                <dd>DUT · 2023–2027</dd>
+              </div>
+              <div>
+                <dt>GPA</dt>
+                <dd>3.52</dd>
+              </div>
+            </dl>
+          </div>
         </div>
       </section>
-      <section id="skills" class="wrap section split">
-        <div>
-          <div class="eyebrow"><i></i><span data-vi="Kỹ năng">Skills</span></div>
-          <h2 data-vi="Công nghệ">My stack</h2>
+      <section id="skills" class="wrap section">
+        <div class="title">
+          <div>
+            <div class="eyebrow"><i></i><span data-vi="Kỹ năng">Skills</span></div>
+            <h2 data-vi="Công nghệ">My stack</h2>
+          </div>
+          <button class="toggle" id="motion" type="button"></button>
         </div>
-        <dl>
-          <dt>Web</dt>
-          <dd>React · Next.js · TypeScript · JavaScript · Tailwind CSS</dd>
-          <dt>Backend</dt>
-          <dd>Java · Spring Boot · Python · Django REST Framework · Node.js · Express</dd>
-          <dt data-vi="Di động">Mobile</dt>
-          <dd>React Native · Expo · MQTT</dd>
-          <dt data-vi="Dữ liệu">Data</dt>
-          <dd>PostgreSQL · MongoDB · ChromaDB · OCR</dd>
+        <div class="rail"><div id="track"></div></div>
+        <dl class="stack-groups">
+          <div>
+            <dt data-vi="Web và di động">Web & mobile</dt>
+            <dd>React · Next.js · TypeScript · Flutter · Dart · React Native · Expo</dd>
+          </div>
+          <div>
+            <dt>Backend</dt>
+            <dd>FastAPI · Spring Boot · Django REST Framework · Express · Node.js</dd>
+          </div>
+          <div>
+            <dt data-vi="Dữ liệu và công cụ">Data & tools</dt>
+            <dd>PostgreSQL · Supabase · MongoDB · ChromaDB · Git · Docker</dd>
+          </div>
         </dl>
       </section>
       <section id="contact">
-        <div class="wrap">
-          <div class="eyebrow"><i></i><span data-vi="Liên hệ">Contact</span></div>
-          <h2 data-vi="Kết nối với mình">Let’s connect</h2>
-          <a class="button bright" href="https://github.com/ThangPham1301"
-            ><svg><use href="#github" /></svg>@ThangPham1301<svg><use href="#arrow" /></svg
-          ></a>
+        <div class="wrap contact-layout">
+          <div>
+            <div class="eyebrow"><i></i><span data-vi="Liên hệ">Contact</span></div>
+            <h2 data-vi="Kết nối với mình">Let’s connect</h2>
+            <a class="email textlink" href="mailto:Hahanh2991@gmail.com"
+              >Hahanh2991@gmail.com <svg><use href="#arrow" /></svg
+            ></a>
+            <div class="socials">
+              <a class="textlink" href="https://github.com/ThangPham1301"
+                >GitHub <svg><use href="#arrow" /></svg></a
+              ><a
+                class="textlink"
+                href="https://www.linkedin.com/in/th%E1%BA%AFng-ph%E1%BA%A1m-nh%E1%BA%ADt-b7b239459/"
+                >LinkedIn <svg><use href="#arrow" /></svg></a
+              ><a class="textlink" href="https://www.instagram.com/phamnhatthang2991/"
+                >Instagram <svg><use href="#arrow" /></svg></a
+              ><a class="textlink" href="https://www.facebook.com/pham.nhat.thang.959719"
+                >Facebook <svg><use href="#arrow" /></svg
+              ></a>
+            </div>
+          </div>
+          <form id="letter">
+            <label
+              ><span data-vi="Họ tên">Name</span
+              ><input name="sender" autocomplete="name" maxlength="80" required /></label
+            ><label
+              >Email<input
+                name="email"
+                type="email"
+                autocomplete="email"
+                maxlength="100"
+                required /></label
+            ><label
+              ><span data-vi="Chủ đề">Subject</span
+              ><input name="subject" maxlength="110" required /></label
+            ><label
+              ><span data-vi="Lời nhắn">Message</span
+              ><textarea name="message" rows="3" maxlength="800" required></textarea></label
+            ><button class="button bright" type="submit">
+              <span data-vi="Mở bản nháp email">Open email draft</span
+              ><svg><use href="#arrow" /></svg></button
+            ><small data-vi="Kiểm tra và gửi trong ứng dụng email của bạn."
+              >Review and send in your email app.</small
+            >
+          </form>
         </div>
       </section>
     </main>
@@ -143,11 +217,5 @@
         ><span data-vi="Về đầu trang">Back to top</span><svg><use href="#down" /></svg
       ></a>
     </footer>
-    <dialog id="detail" aria-labelledby="case-title">
-      <div class="panel">
-        <button id="close" aria-label="Close" autofocus>×</button>
-        <div id="case"></div>
-      </div>
-    </dialog>
   </body>
 </html>

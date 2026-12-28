@@ -2,12 +2,13 @@
 
 [View the live portfolio ↗](https://pham-nhat-thang.vercel.app/)
 
-A bilingual, static portfolio with five project case studies. Open index.html in a browser. The site uses local assets and has no build step or external runtime dependencies.
+A bilingual, static portfolio with six interactive case studies, led by [PBL6 · INNOIR Streetwear](https://pham-nhat-thang.vercel.app/project.html?project=innoir). Open index.html in a browser. The site uses local assets and has no build step or external runtime dependencies.
 
 ## Editing
 
 - Edit the introduction, contact links and skills in index.html. The default text is English. Vietnamese translations use data-vi.
-- Edit the projects array in app.js. Each text pair contains English first and Vietnamese second. Each evidence link points to a public commit in the corresponding project.
+- Edit project descriptions, contribution periods and technical decisions in projects.js. English comes first in each translation pair. Each project has a detail page at `project.html?project=<id>`. Public projects link to selected commits.
+- Edit the interactive previews in mockups.js. The examples run locally with sample data. The contact form opens an email draft in the visitor’s mail app.
 - Update layout and color tokens in style.css.
 
 ## Publishing
@@ -16,6 +17,7 @@ Publish this directory as a static site. Keep index.html in the repository root.
 
 ## Assets
 
-- Original night illustration inspired by Huế and original monogram.
+- Original night illustration inspired by Huế and original monogram and T-shirt illustration.
+- Technology icons from [Devicon](https://github.com/devicons/devicon). The license is in assets/icons/LICENSE.txt.
 - Product photo from [Gói Huế](https://github.com/ThangPham1301/TM-T/blob/663ecb95d231fbcba1f2538ad64ce3ab42eaae90/apps/web/public/images/heritage/photos/hero-studio.jpg).
 - Manrope and Lora variable fonts distributed via Fontsource. SIL Open Font License notices are in assets/fonts.

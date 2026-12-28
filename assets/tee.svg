@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 385">
+<defs>
+<linearGradient id="fabric" x1="0" y1="0" x2=".91" y2=".5"><stop stop-color="#444"/><stop offset=".2" stop-color="#141416"/><stop offset=".42" stop-color="#28282a"/><stop offset=".65" stop-color="#151516"/><stop offset=".87" stop-color="#212122"/><stop offset="1" stop-color="#09090b"/></linearGradient>
+<linearGradient id="fold"><stop stop-color="#030303"/><stop offset="1" stop-color="#555" stop-opacity=".05"/></linearGradient>
+<pattern id="knit" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0l2 2" stroke="white" stroke-opacity=".06" stroke-width=".8"/></pattern>
+<path id="form" d="M134 26Q178 43 226 26L296 53L356 166L292 199L274 166L281 349Q186 369 79 349L86 166L68 199L4 166L64 53Z"/>
+</defs>
+<use href="#form" fill="url(#fabric)"/>
+<path d="M134 26Q180 41 226 26Q216 66 180 65Q145 64 134 26" fill="#080808"/>
+<path d="M130 28Q143 69 180 69T230 28" stroke="#333" fill="none" stroke-width="8"/>
+<path d="M82 141L66 58L105 245L82 299ZM279 132L298 58L255 254L278 290ZM151 217L118 357L159 357M280 337L222 264L271 350M89 318L128 258L84 344" fill="url(#fold)" opacity=".62"/>
+<path d="M63 54L83 153L65 186M297 54L277 153L296 186M79 339Q191 357 280 339M10 156L74 189M350 156L286 189M127 28Q141 75 180 74T233 28" fill="none" stroke="#585859" stroke-width="1.2" stroke-dasharray="1 2"/>
+<path d="M175 118l16 -5 -8 31 39 -47 -21 42 23 -6 -38 20 44 3 -43 5 20 23 -24 -16 -9 32 -1 -32 -28 20 21 -27 -42 -6 42 -5 -28 -23 33 17Z" fill="#fa722c"/>
+<g transform="rotate(-9 180 154)" stroke="#eee" fill="none" stroke-width="1.25"><ellipse cx="180" cy="154" rx="65" ry="16"/><ellipse cx="180" cy="154" rx="61" ry="12"/></g>
+<text x="180" y="226" font-family="Arial, sans-serif" fill="#fbf8f0" font-size="29" font-weight="900" letter-spacing="-1.5" text-anchor="middle">INNOIR</text>
+<text x="180" y="239" font-family="Arial, sans-serif" fill="#eee" font-size="6.5" letter-spacing="2.3" text-anchor="middle">STUDIO / 06</text>
+<use href="#form" fill="url(#knit)"/>
+</svg>
