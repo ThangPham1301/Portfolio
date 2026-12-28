@@ -1,5 +1,7 @@
 # Phạm Nhật Thắng — Portfolio
 
+[View the live portfolio ↗](https://pham-nhat-thang.vercel.app/)
+
 A bilingual, static portfolio with five project case studies. Open index.html in a browser. The site uses local assets and has no build step or external runtime dependencies.
 
 ## Editing
