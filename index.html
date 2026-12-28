@@ -12,9 +12,12 @@
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="assets/fonts/fonts.css" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="experience.css" />
     <script src="projects.js" defer></script>
     <script src="mockups.js" defer></script>
+    <script src="architecture.js" defer></script>
     <script src="app.js" defer></script>
+    <script src="experience.js" defer></script>
   </head>
   <body id="top">
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -30,6 +33,7 @@
     </svg>
     <a class="skip" href="#work" data-vi="Đến dự án">Skip to projects</a>
     <header>
+      <div class="meter" aria-hidden="true"></div>
       <div class="wrap bar">
         <a href="#top" class="brand" aria-label="Phạm Nhật Thắng"
           ><img src="assets/mark.svg" width="36" height="36" alt="" />Thắng<span>.</span></a
@@ -40,6 +44,13 @@
           ><a href="#contact" data-vi="Liên hệ">Contact</a>
         </nav>
         <div class="actions">
+          <button id="effects" aria-label="Pause motion" title="Pause motion">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" />
+              <path class="stop" d="M10 9v6m4-6v6" />
+              <path class="play" d="M10 8l6 4-6 4Z" />
+            </svg>
+          </button>
           <button id="lang" aria-label="Chuyển sang tiếng Việt">EN <i>/</i> <span>VI</span></button>
           <a class="git" href="https://github.com/ThangPham1301" aria-label="GitHub"
             ><svg><use href="#github" /></svg
@@ -52,11 +63,11 @@
     </header>
     <main>
       <section class="hero">
-        <div class="sky" aria-hidden="true"></div>
+        <div class="sky" aria-hidden="true"><canvas id="river"></canvas></div>
         <div class="wrap intro">
           <div class="eyebrow"><i></i> Full-stack Developer</div>
           <h1>
-            Phạm Nhật<br /><em>Thắng<span>.</span></em>
+            <span class="given">Phạm Nhật</span> <em>Thắng<span>.</span></em>
           </h1>
           <p
             data-vi="Mình phát triển web và ứng dụng di động với React và Flutter, xây dựng API bằng Python và Java."
@@ -68,14 +79,25 @@
             <a class="button bright" href="#work"
               ><span data-vi="Xem dự án">View projects</span><svg><use href="#down" /></svg
             ></a>
-            <a class="button" href="https://github.com/ThangPham1301"
-              ><svg><use href="#github" /></svg> GitHub</a
-            >
+            <a class="button" href="#contact"
+              ><span data-vi="Liên hệ">Contact</span><svg><use href="#arrow" /></svg
+            ></a>
           </div>
+        </div>
+        <div class="hero-foot wrap">
+          <a class="scroll-hint" href="#work"
+            ><i></i><span data-vi="Cuộn để khám phá">Scroll to explore</span></a
+          >
+          <button id="dusk" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 14A9 9 0 0110 3 9 9 0 1021 14Z" />
+              <path d="M17 3v6m-3-3h6" /></svg
+            ><span data-vi="Huế về đêm">Huế by night</span>
+          </button>
         </div>
       </section>
       <section class="wrap section work" id="work">
-        <div class="eyebrow"><i></i><span data-vi="Dự án tiêu biểu">Selected work</span></div>
+        <div class="eyebrow"><i></i>01 <span data-vi="Dự án tiêu biểu">Selected work</span></div>
         <div class="title">
           <h2 data-vi="Dự án">Projects</h2>
           <a class="textlink" href="https://github.com/ThangPham1301?tab=repositories"
@@ -97,16 +119,19 @@
       <section class="wrap section" id="about">
         <div class="about-layout">
           <figure>
-            <img
-              src="assets/thang.jpeg"
-              width="1086"
-              height="1086"
-              alt="Phạm Nhật Thắng"
-              loading="lazy"
-            />
+            <div class="portrait">
+              <img
+                src="assets/thang.jpeg"
+                width="1086"
+                height="1086"
+                alt="Phạm Nhật Thắng"
+                loading="lazy"
+              />
+            </div>
+            <figcaption><span>Phạm Nhật Thắng</span><small>Đà Nẵng · VN</small></figcaption>
           </figure>
           <div>
-            <div class="eyebrow"><i></i><span data-vi="Giới thiệu">About me</span></div>
+            <div class="eyebrow"><i></i>02 <span data-vi="Giới thiệu">About me</span></div>
             <h2 data-vi="Chào bạn, mình là Thắng.">Hi, I’m Thắng.</h2>
             <p
               data-vi="Mình học Công nghệ thông tin tại Trường Đại học Bách khoa, Đại học Đà Nẵng. Mình thích theo sát một tính năng từ lúc thiết kế màn hình đến khi dữ liệu được lưu trong hệ thống."
@@ -135,41 +160,44 @@
                 <dd>3.52</dd>
               </div>
             </dl>
+            <div class="bio-links">
+              <a href="https://github.com/ThangPham1301" class="textlink"
+                ><svg><use href="#github" /></svg> GitHub</a
+              ><a class="textlink" href="#contact"
+                ><span data-vi="Kết nối với mình">Get in touch</span><svg><use href="#arrow" /></svg
+              ></a>
+            </div>
           </div>
         </div>
       </section>
       <section id="skills" class="wrap section">
         <div class="title">
           <div>
-            <div class="eyebrow"><i></i><span data-vi="Kỹ năng">Skills</span></div>
+            <div class="eyebrow"><i></i>03 <span data-vi="Kỹ năng">Skills</span></div>
             <h2 data-vi="Công nghệ">My stack</h2>
           </div>
           <button class="toggle" id="motion" type="button"></button>
         </div>
         <div class="rail"><div id="track"></div></div>
-        <dl class="stack-groups">
-          <div>
-            <dt data-vi="Web và di động">Web & mobile</dt>
-            <dd>React · Next.js · TypeScript · Flutter · Dart · React Native · Expo</dd>
-          </div>
-          <div>
-            <dt>Backend</dt>
-            <dd>FastAPI · Spring Boot · Django REST Framework · Express · Node.js</dd>
-          </div>
-          <div>
-            <dt data-vi="Dữ liệu và công cụ">Data & tools</dt>
-            <dd>PostgreSQL · Supabase · MongoDB · ChromaDB · Git · Docker</dd>
-          </div>
-        </dl>
+        <div class="stack-groups" id="capabilities"></div>
       </section>
       <section id="contact">
+        <canvas id="stars" aria-hidden="true"></canvas>
         <div class="wrap contact-layout">
           <div>
-            <div class="eyebrow"><i></i><span data-vi="Liên hệ">Contact</span></div>
+            <div class="eyebrow"><i></i>04 <span data-vi="Liên hệ">Contact</span></div>
             <h2 data-vi="Kết nối với mình">Let’s connect</h2>
-            <a class="email textlink" href="mailto:Hahanh2991@gmail.com"
-              >Hahanh2991@gmail.com <svg><use href="#arrow" /></svg
-            ></a>
+            <div class="mail-line">
+              <a class="email textlink" href="mailto:Hahanh2991@gmail.com"
+                >Hahanh2991@gmail.com <svg><use href="#arrow" /></svg
+              ></a>
+              <button id="copy-mail" title="Copy email address" aria-label="Copy email address">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <rect x="8" y="8" width="12" height="13" rx="2" />
+                  <path d="M16 5V3H4v13h1" />
+                </svg></button
+              ><span class="copy-state" role="status"></span>
+            </div>
             <div class="socials">
               <a class="textlink" href="https://github.com/ThangPham1301"
                 >GitHub <svg><use href="#arrow" /></svg></a
@@ -211,6 +239,9 @@
         </div>
       </section>
     </main>
+    <a id="to-top" href="#top" aria-label="Back to top"
+      ><svg aria-hidden="true"><use href="#down" /></svg
+    ></a>
     <footer class="wrap">
       <span>© Phạm Nhật Thắng</span
       ><a class="textlink" href="#top"

@@ -6,10 +6,11 @@ A bilingual, static portfolio with six interactive case studies, led by [PBL6 ·
 
 ## Editing
 
-- Edit the introduction, contact links and skills in index.html. The default text is English. Vietnamese translations use data-vi.
+- Edit the introduction and contact links in index.html. The default text is English. Vietnamese translations use data-vi.
+- Edit the skill cards and interactive project diagrams in architecture.js. The technology rail uses the icons in app.js.
 - Edit project descriptions, contribution periods and technical decisions in projects.js. English comes first in each translation pair. Each project has a detail page at `project.html?project=<id>`. Public projects link to selected commits.
 - Edit the interactive previews in mockups.js. The examples run locally with sample data. The contact form opens an email draft in the visitor’s mail app.
-- Update layout and color tokens in style.css.
+- Update layout and color tokens in style.css. The page transitions, scene controls and scroll effects are in experience.js and experience.css. Serve the site over HTTP or HTTPS to preview cross-document transitions in supporting browsers.
 
 ## Publishing
 

@@ -567,19 +567,14 @@ footer svg {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
-  .intro {
-    animation: arrive 0.65s ease-out both;
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 /* Live project previews */
@@ -1613,34 +1608,6 @@ figure img {
 .commits a {
   color: var(--green);
 }
-.flow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 50px;
-  list-style: none;
-  padding: 0;
-  margin: 28px 0 0;
-}
-.flow li {
-  display: grid;
-  position: relative;
-  background: var(--card);
-  padding: 22px 18px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  text-align: center;
-}
-.flow strong {
-  color: var(--green);
-}
-.flow li:not(:last-child):after {
-  content: "→";
-  position: absolute;
-  right: -51px;
-  width: 50px;
-  top: 50%;
-  transform: translateY(-50%);
-}
 .pager {
   display: flex;
   justify-content: space-between;
@@ -1691,7 +1658,7 @@ figure img {
     order: initial;
   }
   .about-layout figure {
-    max-width: 380px;
+    max-width: 440px;
   }
   .study-top,
   .study-top.p0,
@@ -1721,17 +1688,6 @@ figure img {
   .p0 h3,
   .p1 h3 {
     font-size: 34px;
-  }
-  .flow {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 35px;
-  }
-  .flow li:not(:last-child):after {
-    content: "↓";
-    top: auto;
-    bottom: -35px;
-    left: 50%;
-    transform: translateX(-50%);
   }
   .study-block {
     padding: 32px 0;
@@ -1779,20 +1735,6 @@ figure img {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sky {
-    animation: sunrise 0.85s ease-out;
-  }
-  @keyframes sunrise {
-    from {
-      opacity: 0.25;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  .study-top {
-    animation: arrive 0.38s ease-out;
-  }
   .chat,
   .collection {
     animation: arrive 0.25s ease-out;

@@ -15,15 +15,54 @@ const state = {
   door: false,
   online: true,
 };
+// Only discrete demo choices are carried between the gallery and its detail pages.
+const choices = {
+  size: ["S", "M", "L", "XL"],
+  method: ["COD", "VietQR"],
+  qty: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  q: [0, 1],
+  tab: [0, 1, 2],
+  pick: [0, 1],
+};
+function restoreChoices() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("preview-choices"));
+    if (!saved) return;
+    for (const key of Object.keys(state)) {
+      const value = saved[key];
+      if (key === "saved") {
+        if (Array.isArray(value) && value.length === 3 && value.every((x) => typeof x === "boolean"))
+          state.saved = value;
+      } else if ((choices[key] || [true, false]).includes(value)) state[key] = value;
+    }
+  } catch {}
+}
+restoreChoices();
+addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;
+  restoreChoices();
+  render();
+});
 const money = (n) => new Intl.NumberFormat("vi-VN").format(n) + " ₫";
 function control(action, label, pressed = null, attrs = "") {
   return `<button type="button" data-act="${action}" ${pressed !== null ? 'aria-pressed="' + pressed + '"' : ""} ${attrs}>${label}</button>`;
 }
+function teePrice() {
+  const base = 450000,
+    discount = state.product ? 45000 : 0;
+  return { base, discount, net: base - discount };
+}
+function refundExample() {
+  return `<details class="refund" open><summary>${t("What if I return the T-shirt?", "Nếu mình trả lại áo thì sao?")}</summary>
+ <dl><div><dt>${t("Original price", "Giá gốc")}</dt><dd>${money(teePrice().base)}</dd></div><div><dt>${t("Item discount", "Giảm giá áo")}</dt><dd id="discount"></dd></div><div><dt>${t("Sample item refund", "Tiền hoàn cho áo (mẫu)")}</dt><dd id="due"></dd></div></dl>
+ <small>${t("Shipping is separate from the item refund. Try switching the voucher on and off.", "Phí vận chuyển được tính riêng với tiền hoàn cho áo. Thử bật và tắt mã giảm giá.")}</small>
+ <button class="voucher" type="button" aria-pressed="${state.product}">${t("10% voucher", "Mã giảm 10%")}</button></details>`;
+}
 const previews = {
   innoir() {
     const s = state,
-      base = 450000,
-      total = base - (s.product ? 45000 : 0) + (s.shipping ? 0 : 30000);
+      { base, net } = teePrice(),
+      total = net + (s.shipping ? 0 : 30000);
     return `<div class="drop"><div class="rack"><div>INNOIR</div><img src="assets/tee.svg" alt="${t("Black graphic T-shirt", "Áo thun đen in họa tiết")}"><small>STUDIO 06 &nbsp; / &nbsp; OVERSIZED</small></div>
  <div class="cart"><div class="micro">${t("Your bag", "Giỏ hàng")} <strong>01</strong></div><b>Studio Tee</b>
  <div class="price">${money(base)} · ${t("Black", "Đen")}</div>
@@ -140,7 +179,12 @@ document.addEventListener("click", (e) => {
     default:
       return;
   }
+  try {
+    sessionStorage.setItem("preview-choices", JSON.stringify(state));
+  } catch {}
   const next = previews[pane.dataset.demo]();
   pane.querySelector(".stage").innerHTML = next;
-  pane.querySelector('[data-act="' + button.dataset.act + '"]')?.focus({ preventScroll: true });
+  pane.dispatchEvent(new Event("demochange", { bubbles: true }));
+  if (!document.activeElement?.matches(".voucher"))
+    pane.querySelector('[data-act="' + button.dataset.act + '"]')?.focus({ preventScroll: true });
 });

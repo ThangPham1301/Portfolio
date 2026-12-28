@@ -5,8 +5,14 @@ try {
   lang = Number(localStorage.getItem("thang-language") === "vi");
 } catch {}
 const t = (en, vi) => (lang ? vi : en);
+function technology(name) {
+  const key =
+    Object.keys(icons).find((k) => icons[k] === name) ||
+    { "React Native": "react", "Django REST Framework": "django" }[name];
+  return (key ? `<img src="assets/icons/${key}.svg" alt="" width="16" height="16">` : "") + name;
+}
 const tags = (p) =>
-  '<div class="tags">' + p.stack.map((x) => "<span>" + x + "</span>").join("") + "</div>";
+  '<div class="tags">' + p.stack.map((x) => "<span>" + technology(x) + "</span>").join("") + "</div>";
 const repo = (path) => (path.startsWith("https:") ? path : root + path);
 const href = (p) => "project.html?project=" + p.id;
 const meta = (p, i) =>
@@ -79,6 +85,7 @@ function renderGallery() {
  <a class="explore" href="${href(p)}" aria-label="${t("View project", "Xem dự án")} ${p.title}">${t("View project", "Xem dự án")}${icon("arrow")}</a></div></article>`,
     )
     .join("");
+  renderSkills();
   updateRail();
 }
 function renderDetail() {
@@ -99,13 +106,13 @@ function renderDetail() {
   $("#detail").innerHTML = `${back}
  <div class="study-top p${i}"><div>${meta(p, i)}
  <h1>${p.title}</h1><p>${p.brief[lang]}</p>${tags(p)}
- <div class="period">${t("My contributions", "Thời gian tham gia")} · ${p.period}</div>
+ <div class="period">${t("Contribution period", "Thời gian tham gia")} · ${p.period}</div>
  ${p.repos.length ? `<div class="links">${p.repos.map(([name, url]) => `<a class="button" href="${repo(url)}">${icon("github")} ${name}</a>`).join("")}</div>` : `<div class="private">${t("Team project · Private repository", "Dự án nhóm · Kho mã riêng tư")}</div>`}
  </div>${demo(p)}</div>
- <section class="study-block"><h2>${t("How it works", "Luồng xử lý")}</h2>
- <ol class="flow">${p.flow.map((row) => `<li><strong>${row[0]}</strong><span>${row[lang + 1]}</span></li>`).join("")}</ol></section>
- <section class="study-block pair"><h2>${t("My work", "Phần mình thực hiện")}</h2><div><ul>${p.work.map((v) => `<li>${v[lang]}</li>`).join("")}</ul>${links}</div></section>
- <section class="study-block pair"><h2>${t("Design decision", "Quyết định kỹ thuật")}</h2><p>${p.decision[lang]}</p></section>
+ ${architecture(p)}
+
+ <section class="study-block efforts" id="work-notes"><div class="eyebrow"><i></i>02 · ${p.role}</div><h2>${t("My work", "Phần mình thực hiện")}</h2><ol class="contributions">${p.work.map((v, n) => `<li><strong>${facets[p.id].work[n][lang]}</strong>${v[lang]}</li>`).join("")}</ol>${links}</section>
+ <section class="study-block pair decision" id="decision"><div><div class="eyebrow"><i></i>03 · ${t("Engineering", "Kỹ thuật")}</div><h2>${t("Design decision", "Quyết định kỹ thuật")}</h2></div><div class="decision-copy"><p>${p.decision[lang]}</p>${p.id === "innoir" ? refundExample() : ""}</div></section>
  <div class="pager"><a href="${href(prev)}"><small>← ${t("Previous", "Dự án trước")}</small>${prev.title}</a><a href="${href(next)}"><small>${t("Next", "Dự án sau")} →</small>${next.title}</a></div>`;
 }
 function render() {
@@ -115,10 +122,24 @@ function render() {
   $("#lang").setAttribute("aria-label", t("Chuyển sang tiếng Việt", "Switch to English"));
   if ($("#projects")) renderGallery();
   else renderDetail();
+  document.dispatchEvent(new Event("contentready"));
 }
 $("#lang").onclick = () => {
+  const anchor = [
+    ...document.querySelectorAll(".project, #about, #skills, #contact, .study-block"),
+  ].find((el) => {
+    const r = el.getBoundingClientRect();
+    return r.top <= innerHeight * 0.4 && r.bottom >= innerHeight * 0.4;
+  });
+  const marker = anchor?.id;
+  const top = anchor?.getBoundingClientRect().top;
   lang = 1 - lang;
   render();
+  if (marker)
+    scrollBy({
+      top: document.getElementById(marker).getBoundingClientRect().top - top,
+      behavior: "instant",
+    });
   try {
     localStorage.setItem("thang-language", t("en", "vi"));
   } catch {}
@@ -127,12 +148,19 @@ function menu(open) {
   $("#menu").setAttribute("aria-expanded", open);
   $("#nav").classList.toggle("open", open);
 }
-$("#menu").onclick = () => menu(!$("#nav").classList.contains("open"));
+$("#menu").onclick = (e) => {
+  const open = !$("#nav").classList.contains("open");
+  menu(open);
+  if (open && !e.detail) $("#nav a").focus();
+};
 document.addEventListener("click", (e) => {
   if (!e.target.closest("#menu")) menu(false);
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") menu(false);
+  if (e.key === "Escape" && $("#nav").classList.contains("open")) {
+    menu(false);
+    $("#menu").focus();
+  }
 });
 render();
 if (location.hash && document.getElementById(location.hash.slice(1)))
