@@ -63,7 +63,7 @@ function setMotion(disabled) {
 }
 reduce.addEventListener("change", () => setMotion(reduce.matches));
 const introDuration = 3000;
-let animation, expiry, autoDismiss;
+let animation, autoDismiss;
 const sky = $(".sky");
 const narrowSky = matchMedia("(max-width: 760px)");
 
@@ -120,7 +120,6 @@ async function prepareOpening(signal) {
 function finishOpening() {
   if (!opening) return;
   cancelAnimationFrame(animation);
-  clearTimeout(expiry);
   autoDismiss.abort();
   doc.classList.remove("in-film", "playing-film");
   doc.style.removeProperty("--duration");
@@ -183,23 +182,35 @@ function greet() {
   opts.signal.addEventListener("abort", () => bounds.disconnect(), { once: true });
   addEventListener("scroll", positionOpening, { ...opts, passive: true });
 
-  let started = 0, elapsed = 0, ready = false;
-  // Count only visible playback. All layers start or resume in the same frame.
+  // Use the browser's animation clock for completion. A timer started before
+  // the first composited frame could cut the final dissolve short.
+  const film = opening.getAnimations?.().find((a) => a.animationName === "film");
+  if (!film?.finished) {
+    finishOpening();
+    return;
+  }
+  film.finished.then(finishOpening, finishOpening);
+  let ready = false;
   function synchronize() {
     cancelAnimationFrame(animation);
-    clearTimeout(expiry);
-    if (started) elapsed += performance.now() - started;
-    started = 0;
     doc.classList.remove("playing-film");
     opening.classList.add("paused");
     if (!ready || document.hidden) return;
-    animation = requestAnimationFrame(() => {
+    // Let a busy renderer settle before releasing all layers together.
+    let previous = performance.now();
+    const deadline = previous + 180;
+    function start() {
       if (opts.signal.aborted || document.hidden) return;
-      started = performance.now();
+      const now = performance.now();
+      if (now - previous > 35 && now < deadline) {
+        previous = now;
+        animation = requestAnimationFrame(start);
+        return;
+      }
       doc.classList.add("playing-film");
       opening.classList.remove("paused");
-      expiry = setTimeout(finishOpening, Math.max(0, introDuration - elapsed));
-    });
+    }
+    animation = requestAnimationFrame(start);
   }
   document.addEventListener("visibilitychange", synchronize, opts);
   prepareOpening(opts.signal).finally(() => {
