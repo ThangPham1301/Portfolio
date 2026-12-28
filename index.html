@@ -24,6 +24,7 @@
     <script src="mockups.js" defer></script>
     <script src="architecture.js" defer></script>
     <script src="app.js" defer></script>
+    <script src="hue.js" defer></script>
     <script src="experience.js" defer blocking="render"></script>
   </head>
   <body id="top">
@@ -47,8 +48,8 @@
         >
         <nav id="nav">
           <a href="#about" data-vi="Giới thiệu">About</a>
-          <a href="#work" data-vi="Dự án">Projects</a>
           <a href="#skills" data-vi="Kỹ năng">Skills</a>
+          <a href="#work" data-vi="Dự án">Projects</a>
           <a href="#contact" data-vi="Liên hệ">Contact</a>
         </nav>
         <div class="actions">
@@ -153,24 +154,47 @@
           </dl>
         </div>
         <div class="hero-foot wrap">
-          <a class="scroll-hint" href="#work"
+          <a class="scroll-hint" href="#skills"
             ><i></i><span data-vi="Cuộn để khám phá">Scroll to explore</span></a
           >
-          <button id="dusk" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M21 14A9 9 0 0110 3 9 9 0 1021 14Z" />
-              <path d="M17 3v6m-3-3h6" /></svg
-            ><span data-vi="Huế về đêm">Huế by night</span>
-          </button>
+          <div class="scene-buttons">
+            <button id="replay" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7Z" /></svg
+              ><span data-vi="Xem intro">Play intro</span></button
+            ><button id="dusk" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 14A9 9 0 0110 3 9 9 0 1021 14Z" />
+                <path d="M17 3v6m-3-3h6" /></svg
+              ><span data-vi="Huế về đêm">Huế by night</span>
+            </button>
+          </div>
         </div>
       </section>
+      <section id="skills" class="wrap section">
+        <div class="vista">
+          <canvas aria-hidden="true" data-view="gate"></canvas>
+          <div class="title">
+            <div>
+              <div class="eyebrow"><i></i>02 <span data-vi="Kỹ năng">Skills</span></div>
+              <h2 data-vi="Công nghệ">My stack</h2>
+            </div>
+            <button class="toggle" id="motion" type="button"></button>
+          </div>
+        </div>
+        <div class="rail"><div id="track"></div></div>
+        <div class="stack-groups" id="capabilities"></div>
+      </section>
+
       <section class="wrap section work" id="work">
-        <div class="eyebrow"><i></i>02 <span data-vi="Dự án tiêu biểu">Selected work</span></div>
-        <div class="title">
-          <h2 data-vi="Dự án">Projects</h2>
-          <a class="textlink" href="https://github.com/ThangPham1301?tab=repositories"
-            ><span data-vi="Tất cả repo">All repositories</span><svg><use href="#arrow" /></svg
-          ></a>
+        <div class="vista">
+          <canvas aria-hidden="true" data-view="bridge"></canvas>
+          <div class="eyebrow"><i></i>03 <span data-vi="Dự án tiêu biểu">Selected work</span></div>
+          <div class="title">
+            <h2 data-vi="Dự án">Projects</h2>
+            <a class="textlink" href="https://github.com/ThangPham1301?tab=repositories"
+              ><span data-vi="Tất cả repo">All repositories</span><svg><use href="#arrow" /></svg
+            ></a>
+          </div>
         </div>
         <div id="projects"></div>
         <noscript
@@ -184,20 +208,8 @@
           </p></noscript
         >
       </section>
-
-      <section id="skills" class="wrap section">
-        <div class="title">
-          <div>
-            <div class="eyebrow"><i></i>03 <span data-vi="Kỹ năng">Skills</span></div>
-            <h2 data-vi="Công nghệ">My stack</h2>
-          </div>
-          <button class="toggle" id="motion" type="button"></button>
-        </div>
-        <div class="rail"><div id="track"></div></div>
-        <div class="stack-groups" id="capabilities"></div>
-      </section>
       <section id="contact">
-        <canvas id="stars" aria-hidden="true"></canvas>
+        <canvas aria-hidden="true" data-view="river"></canvas>
         <div class="wrap contact-layout">
           <div>
             <div class="eyebrow"><i></i>04 <span data-vi="Liên hệ">Contact</span></div>

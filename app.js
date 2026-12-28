@@ -75,6 +75,15 @@ function updateRail() {
     ? t("Pause icons", "Dừng chuyển động")
     : t("Play icons", "Chạy biểu tượng");
 }
+const interludes = ["lotus", "mountains"].map((view) => {
+  const el = document.createElement("div");
+  el.className = "interlude " + view;
+  el.setAttribute("aria-hidden", "true");
+  const canvas = document.createElement("canvas");
+  canvas.dataset.view = view;
+  el.append(canvas);
+  return el;
+});
 function renderGallery() {
   $("#projects").innerHTML = projects
     .map(
@@ -85,6 +94,8 @@ function renderGallery() {
  <a class="explore" href="${href(p)}" aria-label="${t("View project", "Xem dự án")} ${p.title}">${t("View project", "Xem dự án")}${icon("arrow")}</a></div></article>`,
     )
     .join("");
+  $("#goi-hue").before(interludes[0]);
+  $("#document-qa").before(interludes[1]);
   renderSkills();
   updateRail();
 }

@@ -62,28 +62,93 @@ $("#effects").onclick = () => {
   setMotion(!still);
 };
 reduce.addEventListener("change", () => setMotion(reduce.matches || preference("motion") === "off"));
-function finishOpening(event) {
+const introDuration = 3000;
+let animation, expiry, autoDismiss;
+function finishOpening() {
   if (!opening) return;
+  const replay = opening.replay;
+  cancelAnimationFrame(animation);
+  clearTimeout(expiry);
+  autoDismiss.abort();
   opening.remove();
   opening = null;
-  if (event) doc.classList.remove("entering");
+  for (const el of document.querySelectorAll("body>header,body>main,body>footer,body>a"))
+    el.inert = false;
+  if (replay) $("#replay").focus({ preventScroll: true });
 }
-function greet() {
-  if (!hero || still || location.hash || preference("visited")) return;
-  preference("visited", "1");
+function greet(replay = false) {
+  if (!hero || still || opening) return;
+  const url = new URL(location.href);
+  const requested = url.searchParams.get("intro") === "1";
+  if (!replay && !requested && (location.hash || preference("hue-intro"))) return;
+  if (requested) {
+    url.searchParams.delete("intro");
+    history.replaceState(history.state, "", url);
+  }
+  preference("hue-intro", "1");
   opening = document.createElement("div");
+  opening.replay = replay;
   opening.className = "overture";
-  opening.setAttribute("aria-hidden", "true");
-  opening.innerHTML = `<div><img src="assets/mark.svg" width="56" height="56" alt=""><strong>Phạm Nhật Thắng<span>.</span></strong><i></i><small>Đà Nẵng · VN</small></div>`;
+  opening.setAttribute("role", "dialog");
+  opening.setAttribute("aria-label", t("Huế in three seconds", "Huế trong ba giây"));
+  opening.innerHTML = `<canvas aria-hidden="true"></canvas><div class="film-credit">
+  <strong>Huế</strong><span>Phạm Nhật Thắng</span></div>
+  <button type="button">${t("Skip intro", "Bỏ qua intro")} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l10 7-10 7ZM19 5v14"/></svg></button><i></i>`;
+  const canvas = opening.querySelector("canvas"),
+    ctx = canvas.getContext("2d");
+  if (!ctx) {
+    opening = null;
+    return;
+  }
+  opening.style.setProperty("--duration", introDuration + "ms");
   document.body.append(opening);
-  doc.classList.add("entering");
-  opening.addEventListener("animationend", (e) => {
-    if (e.target === opening) finishOpening();
-  });
-  setTimeout(finishOpening, 1550);
-  for (const event of ["pointerdown", "keydown", "wheel", "touchstart"])
-    addEventListener(event, finishOpening, { once: true, passive: true });
+  for (const el of document.querySelectorAll("body>header,body>main,body>footer,body>a"))
+    el.inert = true;
+  const skip = opening.querySelector("button");
+  skip.onclick = finishOpening;
+  if (replay) skip.focus({ preventScroll: true });
+  autoDismiss = new AbortController();
+  const opts = { signal: autoDismiss.signal, passive: true };
+  addEventListener("wheel", finishOpening, opts);
+  addEventListener("touchmove", finishOpening, opts);
+  addEventListener("pagehide", finishOpening, opts);
+  addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        skip.focus({ preventScroll: true });
+      } else if (["Escape", "Enter", " ", "ArrowDown", "PageDown", "End"].includes(e.key)) {
+        e.preventDefault();
+        finishOpening();
+      }
+    },
+    { signal: autoDismiss.signal },
+  );
+  function draw() {
+    const p = (performance.now() - started) / introDuration;
+    if (!opening || p >= 1) {
+      finishOpening();
+      return;
+    }
+    const w = opening.clientWidth,
+      h = opening.clientHeight,
+      d = Math.min(1.5, devicePixelRatio);
+    if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) {
+      canvas.width = Math.round(w * d);
+      canvas.height = Math.round(h * d);
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+    }
+    ctx.clearRect(0, 0, w, h);
+    Hue.opening(ctx, w, h, p);
+    animation = requestAnimationFrame(draw);
+  }
+  const started = performance.now();
+  expiry = setTimeout(finishOpening, introDuration);
+  animation = requestAnimationFrame(draw);
 }
+if (hero) $("#replay").onclick = () => greet(true);
+
 const sections = [...document.querySelectorAll("main>section[id]")];
 const destinations = [...document.querySelectorAll("#nav a")];
 const meter = $(".meter");
@@ -272,7 +337,7 @@ function scene(canvas, paint) {
   function draw(now = performance.now()) {
     cancelAnimationFrame(tick);
     if (!active || document.hidden || !w || !h) return;
-    if (still || now - last >= 32 || !last) {
+    if (still || now - last >= (canvas.dataset.view ? 48 : 32) || !last) {
       time += Math.min(0.065, (now - last) * 0.001);
       last = now;
       mouse.x = still ? 0 : mouse.x + (mouse.dx - mouse.x) * 0.075;
@@ -285,7 +350,7 @@ function scene(canvas, paint) {
   new ResizeObserver(([entry]) => {
     w = entry.contentRect.width;
     h = entry.contentRect.height;
-    const d = Math.min(1.6, devicePixelRatio);
+    const d = Math.min(canvas.dataset.view ? 1.25 : 1.6, devicePixelRatio);
     canvas.width = w * d;
     canvas.height = h * d;
     ctx.setTransform(d, 0, 0, d, 0, 0);
@@ -307,8 +372,7 @@ function lights(count) {
     Math.random() * 6.28,
   ]);
 }
-const motes = lights(102),
-  dust = lights(1150);
+const motes = lights(102);
 function river(c, w, h, time, m) {
   c.fillStyle = "#fff4b5";
   const mobile = innerWidth <= 760;
@@ -346,36 +410,18 @@ function river(c, w, h, time, m) {
   }
   c.globalAlpha = 1;
 }
-function spiral(c, w, h, time, m) {
-  const wide = w > 900;
-  const cx = (wide ? 0.265 : 0.48) * w + m.x * 48,
-    cy = wide ? h * 0.69 + m.y * 32 : 300 + m.y * 24;
-  const radius = Math.min(w * (wide ? 0.265 : 0.62), 465);
-  c.save();
-  c.translate(cx, cy);
-  c.rotate(-0.27 + m.x * 0.2);
-  c.scale(1, 0.39 + m.y * 0.18);
-  const glow = c.createRadialGradient(0, 0, 0, 0, 0, radius);
-  glow.addColorStop(0, "#edffb69c");
-  glow.addColorStop(0.14, "#4ac79545");
-  glow.addColorStop(0.55, "#327e9636");
-  glow.addColorStop(1, "#215ea000");
-  c.fillStyle = glow;
-  c.fillRect(-radius, -radius, 2 * radius, 2 * radius);
-  for (const [u, v, z, k] of dust) {
-    const r = radius * u ** 0.7;
-    const angle = k * 0.13 + Math.floor(v * 3) * 2.094 + u * 4.9 + time * (0.06 + 0.04 * (1 - u));
-    const s = 0.6 + z * 1.65;
-    c.globalAlpha = (1 - u * 0.7) * (0.6 + 0.4 * Math.cos(time + k));
-    c.fillStyle = z > 0.72 ? "#e2ffa5" : "#99e9ff";
-    c.fillRect(Math.cos(angle) * r, Math.sin(angle) * r + (v - 0.5) * 32, s, s * 2);
-  }
-  c.restore();
-}
 setMotion(still);
 onRender();
 greet();
 if (hero) {
   scene($("#river"), river);
-  scene($("#stars"), spiral);
+  for (const canvas of document.querySelectorAll("[data-view]")) {
+    scene(canvas, (ctx, w, h, time, mouse) => {
+      const bounds = canvas.getBoundingClientRect();
+      const offset = still
+        ? 0
+        : Math.max(-1, Math.min(1, (bounds.top + h * 0.5 - innerHeight * 0.5) / innerHeight)) * 38;
+      Hue.landscape(canvas.dataset.view, ctx, w, h, time, offset + mouse.y * 7);
+    });
+  }
 }
