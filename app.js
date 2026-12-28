@@ -45,7 +45,6 @@ const icons = {
   git: "Git",
 };
 const rail = $("#track");
-let motion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (rail) {
   const list = Object.entries(icons)
     .map(
@@ -54,10 +53,6 @@ if (rail) {
     )
     .join("");
   rail.innerHTML = `<div>${list}</div><div aria-hidden="true">${list}</div>`;
-  $("#motion").onclick = () => {
-    motion = !motion;
-    updateRail();
-  };
   $("#letter").onsubmit = (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
@@ -70,12 +65,6 @@ if (rail) {
       encodeURIComponent(message);
   };
 }
-function updateRail() {
-  rail.classList.toggle("paused", !motion);
-  $("#motion").textContent = motion
-    ? t("Pause icons", "Dừng chuyển động")
-    : t("Play icons", "Chạy biểu tượng");
-}
 function renderGallery() {
   $("#projects").innerHTML = projects
     .map((p, i) => {
@@ -87,7 +76,6 @@ function renderGallery() {
     })
     .join("");
   renderSkills();
-  updateRail();
 }
 function renderDetail() {
   const id = new URLSearchParams(location.search).get("project");

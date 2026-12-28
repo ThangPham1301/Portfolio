@@ -1,27 +1,21 @@
-// Motion controls and the three-second welcome on new visits.
+// Automatic animation and the three-second welcome on new visits.
 const doc = document.documentElement;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const precise = matchMedia("(hover:hover) and (pointer:fine)");
-function preference(key, value) {
-  // Remember lighting across visits. Motion preferences are local to the tab.
-  if (key === "hue") {
+function lightingPreference(value) {
+  try {
+    if (value === undefined) return localStorage.getItem("thang-hue") || sessionStorage.getItem("hue");
+    localStorage.setItem("thang-hue", value);
+  } catch {
     try {
-      if (value === undefined) {
-        const saved = localStorage.getItem("thang-hue");
-        if (saved) return saved;
-      } else {
-        localStorage.setItem("thang-hue", value);
-      }
+      if (value === undefined) return sessionStorage.getItem("hue");
+      sessionStorage.setItem("hue", value);
     } catch {}
   }
-  try {
-    if (value === undefined) return sessionStorage.getItem(key);
-    sessionStorage.setItem(key, value);
-  } catch {}
 }
 const hero = $(".hero");
-let still = reduce.matches || preference("motion") === "off",
-  warm = preference("hue") === "amber";
+let still = reduce.matches,
+  warm = lightingPreference() === "amber";
 
 let previousCard,
   frame = 0,
@@ -34,11 +28,6 @@ function describe(el, label) {
   }
 }
 function labelEffects() {
-  describe(
-    $("#effects"),
-    still ? t("Enable motion", "Bật chuyển động") : t("Pause motion", "Tạm dừng chuyển động"),
-  );
-  describe($("#to-top"), t("Back to top", "Về đầu trang"));
   describe($("#copy-mail"), t("Copy email address", "Sao chép địa chỉ email"));
   doc.classList.toggle("sunset", warm);
   const mark = warm ? "assets/mark-sunset.svg" : "assets/mark.svg";
@@ -64,10 +53,6 @@ function labelEffects() {
 function setMotion(disabled) {
   still = disabled;
   doc.classList.toggle("still", still);
-  if (rail) {
-    motion = !still;
-    updateRail();
-  }
   if (still) {
     finishOpening();
     resetCard();
@@ -76,11 +61,7 @@ function setMotion(disabled) {
   labelEffects();
   for (const scene of scenes) scene.draw();
 }
-$("#effects").onclick = () => {
-  preference("motion", still ? "on" : "off");
-  setMotion(!still);
-};
-reduce.addEventListener("change", () => setMotion(reduce.matches || preference("motion") === "off"));
+reduce.addEventListener("change", () => setMotion(reduce.matches));
 const introDuration = 3000;
 let animation, expiry, autoDismiss;
 const sky = $(".sky");
@@ -115,7 +96,6 @@ function frameOpening(p) {
 }
 function finishOpening() {
   if (!opening) return;
-  const replay = opening.replay;
   cancelAnimationFrame(animation);
   clearTimeout(expiry);
   autoDismiss.abort();
@@ -127,19 +107,17 @@ function finishOpening() {
   sky.style.removeProperty("opacity");
   opening.remove();
   opening = null;
-  for (const el of document.querySelectorAll("body>header,body>main,body>footer,body>a"))
+  for (const el of document.querySelectorAll("body>header,body>main,body>a"))
     el.inert = false;
-  if (replay) $("#replay").focus({ preventScroll: true });
   document.dispatchEvent(new Event("introend"));
 }
-function greet(replay = false) {
+function greet() {
   if (!hero || !sky || still || opening) return;
   const url = new URL(location.href);
   const requested = url.searchParams.get("intro") === "1";
   const navigation = performance.getEntriesByType("navigation")[0];
   const internal = document.referrer && new URL(document.referrer).origin === location.origin;
   if (
-    !replay &&
     !requested &&
     (navigation?.type === "back_forward" ||
       (internal && location.hash && navigation?.type !== "reload"))
@@ -150,23 +128,17 @@ function greet(replay = false) {
     history.replaceState(history.state, "", url);
   }
   opening = document.createElement("div");
-  opening.replay = replay;
   opening.className = "overture";
-  opening.setAttribute("role", "dialog");
-  opening.setAttribute("aria-label", t("Huế in three seconds", "Huế trong ba giây"));
-  opening.innerHTML = `<div class="film-credit">
-  <strong>Huế</strong><span>Phạm Nhật Thắng</span></div>
-  <button type="button">${t("Skip intro", "Bỏ qua intro")} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l10 7-10 7ZM19 5v14"/></svg></button><i></i>`;
+  opening.setAttribute("aria-hidden", "true");
+  opening.innerHTML =
+    '<div class="film-credit"><strong>Huế</strong><span>Phạm Nhật Thắng</span></div><i></i>';
   opening.style.setProperty("--duration", introDuration + "ms");
   opening.classList.add("paused");
   document.body.append(opening);
   doc.classList.add("in-film");
   frameOpening(0);
-  for (const el of document.querySelectorAll("body>header,body>main,body>footer,body>a"))
+  for (const el of document.querySelectorAll("body>header,body>main,body>a"))
     el.inert = true;
-  const skip = opening.querySelector("button");
-  skip.onclick = finishOpening;
-  if (replay) skip.focus({ preventScroll: true });
   autoDismiss = new AbortController();
   const opts = { signal: autoDismiss.signal };
   const blockScroll = (event) => event.preventDefault();
@@ -176,10 +148,8 @@ function greet(replay = false) {
   addEventListener(
     "keydown",
     (e) => {
-      if (e.key === "Tab") {
-        e.preventDefault();
-        skip.focus({ preventScroll: true });
-      } else if (["Escape", "Enter", " ", "ArrowDown", "PageDown", "End"].includes(e.key)) {
+      if (e.key === "Tab") finishOpening();
+      else if (["Escape", "Enter", " ", "ArrowDown", "PageDown", "End"].includes(e.key)) {
         e.preventDefault();
         finishOpening();
       }
@@ -215,7 +185,6 @@ function greet(replay = false) {
   document.addEventListener("visibilitychange", synchronize, opts);
   synchronize();
 }
-if (hero) $("#replay").onclick = () => greet(true);
 
 const sections = [...document.querySelectorAll("main>section[id]")];
 const destinations = [...document.querySelectorAll("#nav a")];
@@ -226,7 +195,6 @@ function scrollFrame() {
   const part = range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0;
   meter.style.transform = `scaleX(${part})`;
   $("header").classList.toggle("compact", scrollY > 48);
-  $("#to-top").classList.toggle("available", scrollY > innerHeight * 0.8);
   let active = "work";
   if (hero) {
     active = sections.filter((el) => el.getBoundingClientRect().top < innerHeight * 0.38).at(-1)?.id;
@@ -332,7 +300,7 @@ function fillRefund() {
 if (hero) {
   $("#light").onclick = $("#dusk").onclick = () => {
     warm = !warm;
-    preference("hue", warm ? "amber" : "night");
+    lightingPreference(warm ? "amber" : "night");
     labelEffects();
     document.dispatchEvent(new Event("lightchange"));
   };
