@@ -18,7 +18,7 @@ Project pages use the same river renderer and lighting switch. The three decorat
 
 The introduction plays on new visits and reloads. It counts three seconds of visible tab time. Returning from a case study, history navigation and reduced motion skip the opening. Press Escape to skip it or [open the intro directly](https://pham-nhat-thang.vercel.app/?intro=1).
 
-The intro and the hero share the landscape in assets/hue.svg. Before starting the three-second clock, experience.js waits up to 1.6 seconds for the first paint, images and fonts. CSS keyframes pull the view back and reveal the portrait while the lights and floating lanterns on the river canvas keep moving. The lighting settles on the visitor’s saved setting before the text appears.
+The intro and the hero share the landscape in assets/hue.svg. Before starting the three-second clock, experience.js waits up to 1.6 seconds for the first paint, images and fonts. The opening traces the monogram in gold, reveals the name and role, then moves a copy of the selected logo into the header as the portrait appears. The lighting settles on the visitor’s saved setting while the river keeps moving. If the monogram changes, update the matching outline in the opening-title template in index.html.
 
 - Edit the introduction and contact links in index.html. The default text is English. Vietnamese translations use data-vi.
 - Edit technical skill cards and interactive project diagrams in architecture.js. The technology rail uses the icons in app.js. The AI tools and soft skills are bilingual lists in index.html.

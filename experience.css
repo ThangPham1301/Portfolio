@@ -1691,7 +1691,14 @@ html.still {
   0%, 23%, 67%, 100% { opacity: 0; }
   45% { opacity: 1; }
 }
-.in-film :is(body > header, .hero-foot, .journey > :not(.hero)),
+.in-film body > header {
+  animation: reveal-header var(--film-timing);
+}
+@keyframes reveal-header {
+  0%, 84% { opacity: 0; }
+  99%, 100% { opacity: 1; }
+}
+.in-film :is(.hero-foot, .journey > :not(.hero)),
 .in-film .hero::before {
   animation: film-reveal var(--film-timing);
 }
@@ -1745,6 +1752,7 @@ html.still {
 .overture:before {
   content: "";
   position: absolute;
+  animation: film-shade var(--duration) linear both;
   inset: 0;
   z-index: -1;
   background:
@@ -1767,114 +1775,212 @@ html.still {
   right: 0;
   background: linear-gradient(90deg, #ff996b, #ffdc93, #5dcfbb);
   transform-origin: left;
-  animation: reel var(--duration) linear both;
+  animation: reel var(--duration) linear both, film-shade var(--duration) linear both;
 }
 .sunset .overture i {
   background: linear-gradient(90deg, #5dcfbb, #ffdc93, #ff996b);
 }
+/* The seal and its destination share one image. Only the small SVG outline
+   paints during the drawing phase. The flight uses a single transform. */
 .film-credit {
+  --seal: clamp(86px, min(8.8vw, 16svh), 156px);
   position: absolute;
-  left: 24%;
-  top: 38%;
+  left: 26%;
+  top: 40%;
   translate: -50% -50%;
+  width: max-content;
   text-align: center;
-  animation: credit var(--duration) cubic-bezier(0.18, 0.66, 0.3, 1) both;
+  color: #ffdc98;
+}
+.mark-origin {
+  position: relative;
+  margin: 0 auto clamp(14px, 2.2svh, 27px);
+  width: var(--seal);
+  height: var(--seal);
+}
+.mark-origin:before {
+  content: "";
+  position: absolute;
+  inset: -55%;
+  background: radial-gradient(closest-side, #ffca725c, #ffb45713 60%, transparent);
+  animation: gleam var(--duration) ease both var(--film-state);
+}
+.film-mark, .film-mark img, .gold-trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.film-mark {
+  will-change: transform;
+  animation: dock-mark var(--duration) cubic-bezier(0.58, 0, 0.2, 1) both;
+}
+.gold-trace {
+  stroke: #ffdc94;
+  stroke-width: 3.4;
+  stroke-linecap: butt;
+  contain: paint;
+  animation: gild var(--duration) linear both;
+}
+.gold-trace path {
+  stroke-dasharray: 1;
+  animation: trace-frame var(--duration) ease-in-out both;
+}
+.gold-trace path + path {
+  stroke-width: 1.6;
+  stroke: #fff2c4;
+  animation-name: trace-letter;
+}
+.film-mark img {
+  animation: enamel var(--duration) ease both;
+}
+.in-film .brand img {
+  animation: handoff var(--duration) step-end both var(--film-state);
 }
 .film-credit strong {
-  font:
-    italic 500 clamp(94px, 12vw, 190px)/1.12 "Lora Variable",
-    Georgia,
-    serif;
   display: block;
-  color: #fff3d9;
-  letter-spacing: -0.06em;
-  text-shadow: 0 4px 25px #06121e77;
+  color: #fff4db;
+  font: italic 500 min(5.15vw, 9.5svh, 99px)/1.22 "Lora Variable", Georgia, serif;
+  letter-spacing: -0.047em;
+  white-space: nowrap;
+  text-shadow: 0 4px 18px #050b18a8;
+  animation: credit var(--duration) var(--ease) both;
 }
-.film-credit span {
-  margin-top: 16px;
+.film-rule {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  font-size: clamp(11px, 1vw, 16px);
-  letter-spacing: 0.26em;
+  gap: 13px;
+  margin: clamp(12px, 2svh, 24px) auto;
+  animation: unfold var(--duration) var(--ease) both;
+}
+.film-rule b {
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  rotate: 45deg;
+  box-shadow: 0 0 10px #ffce77aa;
+}
+.film-rule:before, .film-rule:after {
+  content: "";
+  width: clamp(60px, 7.5vw, 140px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.film-rule:after {
+  transform: scaleX(-1);
+}
+.film-credit span {
+  display: block;
+  font-size: clamp(10px, 0.95vw, 17px);
+  line-height: 1.4;
+  letter-spacing: 0.27em;
+  padding-left: 0.27em;
   text-transform: uppercase;
   font-weight: 750;
-  white-space: nowrap;
-  color: #f6d391;
-  text-shadow: 0 2px 5px #071522;
+  text-shadow: 0 2px 6px #071522;
+  animation: role-title var(--duration) var(--ease) both;
 }
-.film-credit span:before,
-.film-credit span:after {
-  content: "";
-  width: clamp(25px, 3vw, 53px);
-  height: 1px;
-  background: currentColor;
+@keyframes trace-frame {
+  0%, 16.6667% { stroke-dashoffset: 1; }
+  35%, 100% { stroke-dashoffset: 0; }
 }
-@keyframes film {
-  0%,
-  70% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
+@keyframes trace-letter {
+  0%, 22% { stroke-dashoffset: 1; }
+  37%, 100% { stroke-dashoffset: 0; }
 }
-@keyframes reel {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+@keyframes gild {
+  0%, 16% { opacity: 0; }
+  19%, 36% { opacity: 1; }
+  41%, 100% { opacity: 0; }
+}
+@keyframes enamel {
+  0%, 31% { opacity: 0; }
+  40%, 100% { opacity: 1; }
+}
+@keyframes gleam {
+  0%, 15% { opacity: 0; transform: scale(0.7); }
+  36% { opacity: 1; transform: scale(1.1); }
+  50%, 69% { opacity: 0.58; transform: scale(1); }
+  75%, 100% { opacity: 0; transform: scale(0.7); }
+}
+@keyframes dock-mark {
+  0%, 70% { transform: translate3d(0, 0, 0) scale(1); }
+  94%, 100% { transform: var(--dock); }
+}
+@keyframes handoff {
+  0% { opacity: 0; }
+  94%, 100% { opacity: 1; }
 }
 @keyframes credit {
-  0%,
-  13% {
-    transform: translateY(20px);
-    opacity: 0;
-    filter: blur(6px);
-  }
-  39%,
-  58% {
-    transform: none;
-    opacity: 1;
-    filter: blur(0);
-  }
-  75%,
-  100% {
-    transform: translateY(-14px);
-    opacity: 0;
-  }
+  0%, 40% { transform: translateY(12px); opacity: 0; }
+  51%, 70% { transform: none; opacity: 1; }
+  79%, 100% { transform: translateY(-10px); opacity: 0; }
+}
+@keyframes unfold {
+  0%, 41% { transform: scaleX(0); opacity: 0; }
+  54%, 70% { transform: scaleX(1); opacity: 1; }
+  78%, 100% { transform: scaleX(0.2); opacity: 0; }
+}
+@keyframes role-title {
+  0%, 43% { transform: translateY(8px); opacity: 0; }
+  54%, 70% { transform: none; opacity: 1; }
+  78%, 100% { transform: translateY(-6px); opacity: 0; }
+}
+@keyframes film {
+  0%, 94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes film-shade {
+  0%, 70% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+@keyframes reel {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 @keyframes mist {
-  0% {
-    opacity: 1;
-  }
-  21%,
-  100% {
-    opacity: 0;
-  }
+  from { opacity: 1; }
+  16.6667%, to { opacity: 0; }
 }
-@media (max-aspect-ratio: 21/20) {
+@media (min-width: 761px) and (max-aspect-ratio: 6/5) {
   .film-credit {
-    left: 50%;
-    top: 25%;
+    left: 24%;
+    top: min(39%, 385px);
   }
   .film-credit strong {
-    font-size: clamp(76px, 19vw, 126px);
+    font-size: 4.65vw;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .film-credit {
+    --seal: clamp(60px, min(19.5vw, 10.5svh), 118px);
+    left: 50%;
+    top: min(22%, 7vw + 16svh);
+  }
+  .film-credit strong {
+    font-size: min(9.7vw, 6.3svh, 76px);
   }
   .film-credit span {
-    font-size: 11px;
-    margin-top: 10px;
+    font-size: clamp(9px, 2.55vw, 14px);
+    letter-spacing: 0.2em;
+    padding-left: 0.2em;
+  }
+  .film-rule {
+    margin: clamp(9px, 1.45svh, 16px) auto;
   }
 }
 @media (max-height: 490px) {
-  .film-credit strong {
-    font-size: 20vh;
+  .film-credit {
+    --seal: 16svh;
+  }
+  .mark-origin {
+    margin-bottom: 1.5svh;
+  }
+  .film-rule {
+    margin: 1.7svh auto;
   }
   .film-credit span {
-    margin-top: 5px;
     font-size: 9px;
   }
 }

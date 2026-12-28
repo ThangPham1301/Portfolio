@@ -74,6 +74,13 @@ function positionOpening() {
   const height = sky.offsetHeight;
   const narrow = narrowSky.matches;
   const offscreen = top + height < h * 0.35;
+  // The wrapper never moves. Measuring the animated image itself would
+  // feed the current transform back into the path after a resize.
+  const origin = opening.querySelector(".mark-origin").getBoundingClientRect();
+  const dest = $(".brand img").getBoundingClientRect();
+  const dx = dest.left + dest.width / 2 - origin.left - origin.width / 2;
+  const dy = dest.top + dest.height / 2 - origin.top - origin.height / 2;
+  opening.style.setProperty("--dock", `translate3d(${dx}px, ${dy}px, 0) scale(${dest.width / origin.width})`);
   const view = (focus) => {
     const scale = (narrow ? 1.48 : 1.2) + focus * 0.12;
     const y = narrow
@@ -95,8 +102,9 @@ async function prepareOpening(signal) {
   const assets = Promise.allSettled([
     landscape.decode?.(),
     portrait?.decode?.(),
-    document.fonts?.load('italic 500 96px "Lora Variable"', "Huế"),
-    document.fonts?.load('750 14px "Manrope Variable"', "Phạm Nhật Thắng"),
+    opening.querySelector(".film-mark img").decode?.(),
+    document.fonts?.load('italic 500 72px "Lora Variable"', "Phạm Nhật Thắng"),
+    document.fonts?.load('750 14px "Manrope Variable"', "Full-stack Developer"),
   ]);
   let observer, timer;
   const paint = new Promise((resolve) => {
@@ -149,8 +157,8 @@ function greet() {
   opening = document.createElement("div");
   opening.className = "overture";
   opening.setAttribute("aria-hidden", "true");
-  opening.innerHTML =
-    '<div class="film-credit"><strong>Huế</strong><span>Phạm Nhật Thắng</span></div><i></i>';
+  opening.append($("#opening-title").content.cloneNode(true));
+  opening.querySelector(".film-mark").prepend($(".brand img").cloneNode(false));
   doc.style.setProperty("--duration", introDuration + "ms");
   opening.classList.add("paused");
   document.body.append(opening);
@@ -176,7 +184,7 @@ function greet() {
     { signal: autoDismiss.signal },
   );
   const bounds = new ResizeObserver(positionOpening);
-  for (const el of [opening, sky, hero]) bounds.observe(el);
+  for (const el of [opening, sky, hero, $(".bar"), $(".film-credit")]) bounds.observe(el);
   opts.signal.addEventListener("abort", () => bounds.disconnect(), { once: true });
   addEventListener("scroll", positionOpening, { ...opts, passive: true });
 
