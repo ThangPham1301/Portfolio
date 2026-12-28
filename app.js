@@ -97,11 +97,12 @@ function renderDetail() {
  <h1>${projectName(p)}</h1><p>${p.brief[lang]}</p>${tags(p)}
  <div class="period">${t("Contribution period", "Thời gian tham gia")} · ${p.period}</div>
  ${p.repos.length ? `<div class="links">${p.repos.map(([name, url, branch]) => `<a class="button" href="${repo(url)}${branch ? "/tree/" + branch : ""}">${icon("github")} ${name}</a>`).join("")}</div>` : `<div class="private">${t("Team project · Private repository", "Dự án nhóm · Kho mã riêng tư")}</div>`}
+ <div class="case-view" data-view="bridge" aria-hidden="true"></div>
  </div>${demo(p)}</div>
  ${architecture(p)}
 
- <section class="study-block efforts" id="work-notes"><div class="eyebrow"><i></i>02 · ${p.role}</div><h2>${t("My work", "Phần mình thực hiện")}</h2><ol class="contributions">${p.work.map((v, n) => `<li><strong>${facets[p.id].work[n][lang]}</strong>${v[lang]}</li>`).join("")}</ol>${links}</section>
- <section class="study-block pair decision" id="decision"><div><div class="eyebrow"><i></i>03 · ${t("Engineering", "Kỹ thuật")}</div><h2>${t("Design decision", "Quyết định kỹ thuật")}</h2></div><div class="decision-copy"><p>${p.decision[lang]}</p>${p.id === "innoir" ? refundExample() : ""}</div></section>
+ <section class="study-block efforts" id="work-notes"><div class="case-view" data-view="lotus" aria-hidden="true"></div><div class="eyebrow"><i></i>02 · ${p.role}</div><h2>${t("My work", "Phần mình thực hiện")}</h2><ol class="contributions">${p.work.map((v, n) => `<li><strong>${facets[p.id].work[n][lang]}</strong>${v[lang]}</li>`).join("")}</ol>${links}</section>
+ <section class="study-block pair decision" id="decision"><div><div class="eyebrow"><i></i>03 · ${t("Engineering", "Kỹ thuật")}</div><h2>${t("Design decision", "Quyết định kỹ thuật")}</h2><div class="case-view" data-view="river" aria-hidden="true"></div></div><div class="decision-copy"><p>${p.decision[lang]}</p>${p.id === "innoir" ? refundExample() : ""}</div></section>
  <div class="pager"><a href="${href(prev)}"><small>← ${t("Previous", "Dự án trước")}</small>${projectName(prev)}</a><a href="${href(next)}"><small>${t("Next", "Dự án sau")} →</small>${projectName(next)}</a></div>`;
 }
 function render() {

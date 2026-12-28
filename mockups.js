@@ -43,6 +43,9 @@ restoreChoices();
 addEventListener("pageshow", (e) => {
   if (!e.persisted) return;
   restoreChoices();
+  try {
+    lang = Number(localStorage.getItem("thang-language") === "vi");
+  } catch {}
   render();
 });
 const money = (n) => new Intl.NumberFormat("vi-VN").format(n) + " ₫";

@@ -35,20 +35,18 @@ function labelEffects() {
   if (logo.getAttribute("src") !== mark) logo.src = mark;
   const favicon = $('link[rel="icon"]');
   if (favicon.getAttribute("href") !== mark + "?v=2") favicon.href = mark + "?v=2";
+  const switchLabel = warm
+    ? t("Switch to moonlight", "Chuyển sang đêm trăng")
+    : t("Switch to sunset", "Chuyển sang hoàng hôn");
+  $("#light").setAttribute("aria-pressed", warm);
+  describe($("#light"), switchLabel);
   if (!hero) return;
   hero.classList.toggle("warm", warm);
   $("#dusk").setAttribute("aria-pressed", warm);
-  $("#light").setAttribute("aria-pressed", warm);
   $("#dusk span").textContent = warm
     ? t("Huế at dusk", "Hoàng hôn Huế")
     : t("Huế by night", "Huế về đêm");
-  describe(
-    $("#dusk"),
-    warm
-      ? t("Switch to moonlight", "Chuyển sang đêm trăng")
-      : t("Switch to sunset", "Chuyển sang hoàng hôn"),
-  );
-  describe($("#light"), $("#dusk").title);
+  describe($("#dusk"), switchLabel);
 }
 function setMotion(disabled) {
   still = disabled;
@@ -263,11 +261,6 @@ function onRender() {
   if ($(".refund")) fillRefund();
   labelEffects();
   refresh();
-  if (!hero) {
-    const id = $(".study-top .demo")?.dataset.demo;
-    const n = projects.findIndex((p) => p.id === id);
-    if (n >= 0) $("#detail").className = "wrap tone" + n;
-  }
   observer?.disconnect();
   if (observer && !still) {
     const blocks = document.querySelectorAll(
@@ -332,13 +325,21 @@ function fillRefund() {
   $(".voucher").onclick = () => $('.study-top [data-act="product"]').click();
 }
 
+function toggleLighting() {
+  warm = !warm;
+  lightingPreference(warm ? "amber" : "night");
+  labelEffects();
+  document.dispatchEvent(new Event("lightchange"));
+}
+$("#light").onclick = toggleLighting;
+addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+  warm = lightingPreference() === "amber";
+  labelEffects();
+  document.dispatchEvent(new Event("lightchange"));
+});
 if (hero) {
-  $("#light").onclick = $("#dusk").onclick = () => {
-    warm = !warm;
-    lightingPreference(warm ? "amber" : "night");
-    labelEffects();
-    document.dispatchEvent(new Event("lightchange"));
-  };
+  $("#dusk").onclick = toggleLighting;
   let notice;
   $("#copy-mail").onclick = async () => {
     const address = $(".email").textContent.trim();
@@ -522,6 +523,22 @@ function mountPainting() {
     }
     ctx.setTransform(width / w, 0, 0, height / h, 0, 0);
     paintedAt = NaN;
+    if (hero) measureGallery();
+    else measureStudy();
+    schedule();
+  }
+  function measureStudy() {
+    edge = -Infinity;
+    // Layout offsets stay stable while section headings animate into view.
+    stops = Array.from(document.querySelectorAll("#detail .case-view"), (el) => {
+      const view = el.dataset.view;
+      let y = el.offsetHeight * (view === "lotus" ? 0.5 : 0.66);
+      for (let node = el; node; node = node.offsetParent) y += node.offsetTop;
+      const r = el.getBoundingClientRect();
+      return { view, x: r.left + r.width / 2, y, width: r.width };
+    });
+  }
+  function measureGallery() {
     const first = hero.getBoundingClientRect();
     edge = first.bottom + scrollY - Math.min(155, first.height * 0.165);
     // The river spans the whole portfolio. No scene depends on an individual project.
@@ -559,7 +576,6 @@ function mountPainting() {
       ...bends,
       landscape("#contact .scenery", "river"),
     ];
-    schedule();
   }
   function schedule() {
     clearTimeout(timer);
@@ -601,11 +617,12 @@ function mountPainting() {
   }
   addEventListener("pointermove", (event) => {
     if (still || opening || event.pointerType !== "mouse" || event.pageY < edge) return;
-    if (event.target.closest("header, a, button, .project, .work-habits, .contact-layout, .hero")) return;
+    if (event.target.closest("header, a, button, .project, .work-habits, .contact-layout, .hero, .demo, .blueprint, .contributions, .decision-copy")) return;
     current.ripple(event.clientX, event.pageY, false);
   }, { passive: true });
   const observer = new ResizeObserver(measure);
-  for (const el of [canvas, hero, $("#skills"), $("#projects"), $("#contact")])
+  observer.observe(canvas);
+  for (const el of document.querySelectorAll(".hero, #skills, #projects, #contact, #detail"))
     observer.observe(el);
   addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", measure);
@@ -621,7 +638,5 @@ setMotion(still);
 onRender();
 greet();
 doc.classList.remove("preparing");
-if (hero) {
-  mountRiver();
-  mountPainting();
-}
+if (hero) mountRiver();
+if (hero || $(".study-top")) mountPainting();

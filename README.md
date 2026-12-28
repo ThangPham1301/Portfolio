@@ -14,6 +14,8 @@ The gallery opens with three full-width projects, followed by a two-column grid.
 
 Scroll in either direction to move the reflections, lanterns and lotus petals. The current eases back to a slow drift when scrolling stops. Moving the mouse over water creates ripples. The canvas reuses a small painted margin between frames and limits pixel density on large and high-resolution screens. Reduced motion disables drift and ripples.
 
+Project pages use the same river renderer and lighting switch. The three decorative scene positions follow the layout of the overview, contributions and design decision. The language, lighting and interactive preview choices carry over when navigating between pages.
+
 The introduction plays on new visits and reloads. It counts three seconds of visible tab time. Returning from a case study, history navigation and reduced motion skip the opening. Press Escape to skip it or [open the intro directly](https://pham-nhat-thang.vercel.app/?intro=1).
 
 The intro and the hero share the landscape in assets/hue.svg. Before starting the three-second clock, experience.js waits up to 1.6 seconds for the first paint, images and fonts. CSS keyframes pull the view back and reveal the portrait while the lights and floating lanterns on the river canvas keep moving. The lighting settles on the visitor’s saved setting before the text appears.
