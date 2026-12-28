@@ -33,6 +33,7 @@ function labelEffects() {
   if (!hero) return;
   hero.classList.toggle("warm", warm);
   $("#dusk").setAttribute("aria-pressed", warm);
+  $("#light").setAttribute("aria-pressed", warm);
   $("#dusk span").textContent = warm
     ? t("Huế at dusk", "Hoàng hôn Huế")
     : t("Huế by night", "Huế về đêm");
@@ -42,6 +43,7 @@ function labelEffects() {
       ? t("Switch to moonlight", "Chuyển sang đêm trăng")
       : t("Switch to sunset", "Chuyển sang hoàng hôn"),
   );
+  describe($("#light"), $("#dusk").title);
 }
 function setMotion(disabled) {
   still = disabled;
@@ -202,7 +204,7 @@ function onRender() {
   observer?.disconnect();
   if (observer && !still) {
     const blocks = document.querySelectorAll(
-      "#work>.title,.project,#skills .title,.capability,.contact-layout>*,.study-block,.pager",
+      "#work>.vista,.project,#skills .title,.capability,.contact-layout>*,.landmark span,.study-block,.pager",
     );
     for (const el of blocks) {
       if (!el.classList.contains("reveal") && el.getBoundingClientRect().top > innerHeight * 0.96)
@@ -264,10 +266,11 @@ function fillRefund() {
 }
 
 if (hero) {
-  $("#dusk").onclick = () => {
+  $("#light").onclick = $("#dusk").onclick = () => {
     warm = !warm;
     preference("hue", warm ? "amber" : "night");
     labelEffects();
+    document.dispatchEvent(new Event("lightchange"));
   };
   let notice;
   $("#copy-mail").onclick = async () => {
@@ -417,7 +420,7 @@ function mountPainting() {
   const canvas = $("#panorama");
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const points = [...document.querySelectorAll("[data-view]")];
+  let mix = Number(warm);
   let w = 0,
     h = 0,
     edge,
@@ -437,11 +440,14 @@ function mountPainting() {
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     const first = hero.getBoundingClientRect();
     edge = first.bottom + scrollY - Math.min(155, first.height * 0.165);
-    stops = points.map((el) => {
+    stops = [...document.querySelectorAll("[data-view]")].map((el) => {
       const r = el.getBoundingClientRect();
-      const anchor =
-        el.dataset.view === "lotus" ? 0.65 : el.dataset.view === "mountains" ? 0.57 : 0.723;
-      return r.top + scrollY + r.height * anchor;
+      return {
+        view: el.dataset.view,
+        x: r.left + r.width / 2,
+        y: r.top + scrollY + r.height * 0.56,
+        width: r.width,
+      };
     });
     schedule();
   }
@@ -453,11 +459,14 @@ function mountPainting() {
     frameId = 0;
     if (!stops.length || document.hidden) return;
     const y = scrollY;
-    if (!still) time += Math.min(0.09, (now - last) / 1000);
+    const dt = Math.min(0.09, (now - last) / 1000);
+    if (!still) time += dt;
+    if (still || !last) mix = Number(warm);
+    else mix += Math.max(-dt, Math.min(dt, Number(warm) - mix));
     last = now;
     ctx.clearRect(0, 0, w, h);
     if (y + h <= edge) return;
-    Hue.painting(ctx, w, h, time, y, stops, !still);
+    Hue.painting(ctx, w, h, time, y, stops, !still, mix * mix * (3 - 2 * mix));
     if (y < edge + 145) {
       const fade = ctx.createLinearGradient(0, edge - y, 0, edge - y + 145);
       fade.addColorStop(0, "transparent");
@@ -467,7 +476,7 @@ function mountPainting() {
       ctx.fillRect(0, 0, w, h);
       ctx.globalCompositeOperation = "source-over";
     }
-    if (!still && !opening) timer = setTimeout(schedule, 58);
+    if (!still && !opening) timer = setTimeout(schedule, mix !== Number(warm) ? 16 : 58);
   }
   const observer = new ResizeObserver(measure);
   for (const el of [canvas, hero, $("#skills"), $("#projects"), $("#contact")]) observer.observe(el);
@@ -477,6 +486,7 @@ function mountPainting() {
   document.addEventListener("visibilitychange", schedule);
   document.addEventListener("contentready", measure);
   document.addEventListener("introend", schedule);
+  document.addEventListener("lightchange", schedule);
   scenes.push({ draw: schedule });
   measure();
 }

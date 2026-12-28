@@ -10,6 +10,8 @@ The cord, frame and tassel share a physics simulation in pendant.js. The moonlig
 
 ## Editing
 
+The home page pairs each section with a scene along the Perfume River. The artwork alternates sides on wide screens and sits above the corresponding content on smaller screens. Change project pairings and captions in the landscapes object in app.js. The control in the header switches between moonlight and sunset while you scroll.
+
 The three-second introduction runs once per tab on the first unanchored visit. Replay it from the hero or [open the intro directly](https://pham-nhat-thang.vercel.app/?intro=1). Reduced motion skips the opening. The scrolling landscapes and opening share the procedural artwork in hue.js. The entire transition runs on the introDuration timeline in experience.js.
 
 - Edit the introduction and contact links in index.html. The default text is English. Vietnamese translations use data-vi.

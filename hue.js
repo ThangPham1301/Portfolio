@@ -374,87 +374,211 @@ const Hue = (() => {
       -0.16,
     );
   }
-  // One winding river in page coordinates. Landmarks share its banks and the same light.
-  function painting(ctx, w, h, t, top, stops, moving) {
-    c = ctx;
-    const small = w < 760;
-    const [palace, span, pond, peak, end] = stops;
-
-    const y0 = Math.max(0, top - 160);
-    const y1 = top + h + 180;
-    const parallax = (y, rate) =>
-      moving ? Math.tanh((y - top - h * 0.5) / Math.max(h, 420)) * rate : 0;
-    const visible = (y, r = 330) => y >= y0 - r && y <= y1 + r;
-    c.save();
-    c.translate(0, -top);
-    const shades = grad(
-      palace - 420,
-      end - palace + 780,
-      "#08252d",
-      "#10323e",
-      "#13363b",
-      "#392f48",
-      "#302946",
-      "#1f2e41",
-      "#13343b",
-      "#080d16",
-    );
-    rect(0, y0, w, y1 - y0, shades);
-    // Distant ridges slide more slowly than the foreground.
-    const ridges = [palace, span, pond, peak, end];
-    for (let i = 0; i < ridges.length; i++) {
-      const y = ridges[i];
-      if (!visible(y)) continue;
-      const purple = i === 2 || i === 3;
-      const shift = parallax(y, 47);
-      const x = w * [0.7, 0.67, 0.3, 0.68, 0.3][i];
-      glow(x, y - 65, Math.min(450, w * 0.58), purple ? "#eb9a7955" : "#73eccc4f");
-      if (i === 3) moon(x, y - 42 - shift, small ? 35 : 65);
-      // Each ridge dissolves into the mist below it.
-      for (let layer = 0; layer < 3; layer++) {
-        const base = y - (small ? 70 : 94) + layer * 30 - shift * (1 - 0.24 * layer);
-        const amplitude = small ? 19 : 34;
-        c.beginPath();
-        c.moveTo(-3, base + 120);
-        for (let a = -3; a < w + 6; a += 4) {
-          const x = a / w;
-          const ridge =
-            sin(x * 9 + layer * 2 + i) +
-            0.45 * sin(x * 21 - i) +
-            0.22 * cos(x * 55 + layer) +
-            0.08 * sin(a * 0.41 + i);
-          c.lineTo(a, base + ridge * amplitude);
+  function coveredBridge(t) {
+    for (const side of [-1, 1]) {
+      c.save();
+      c.scale(side, 1);
+      path("M204 -43H259L306 9H197Z", "#231d25");
+      path("M210 -34H256L286 -1H210Z", grad(-34, 34, "#844333", "#392533"));
+      for (let n = 0; n < 5; n++) rect(210, -32 + n * 6, 47 + n * 5, 1, "#b57a54");
+      c.restore();
+    }
+    // The wooden galleries flank the raised central roof.
+    for (let i = -3; i <= 3; i++) {
+      const x = 68 * i,
+        y = -47 - 8 * (3 - Math.abs(i));
+      at(x, y, 1, () => {
+        rect(-34, -57, 68, 65, "#381d24");
+        rect(-30, -47, 60, 38, grad(-47, 38, "#642d21", "#ffc376", "#e78341"));
+        for (let n = -2; n <= 2; n++) rect(n * 12 - 1, -48, 3, 42, "#52242b");
+        rect(-34, -19, 68, 4, "#3b2026");
+        rect(-34, 0, 68, 8, "#1f1923");
+        rect(-34, 8, 68, 2, "#ca8c53");
+        if (i !== 3) {
+          rect(26, 10, 12, 71, "#171620");
+          rect(28, 11, 2, 65, "#84513a");
         }
-        const color = (purple ? plum : blue)[layer];
-        c.lineTo(w + 6, base + 120);
-        c.closePath();
-        c.fillStyle = grad(base - amplitude, 155, color + "c7", color + "89", color + "00");
-        c.fill();
+        for (let k = 0; k < 5; k++) rect(-32 + k * 14, 12, 14, 2, "#462626");
+      });
+    }
+    for (const sign of [-1, 1]) {
+      c.save();
+      c.scale(sign, 1);
+      path(
+        "M13 -151L222 -124Q261 -119 276 -139L250 -86L12 -107Z",
+        grad(-150, 64, "#935039", "#301c21"),
+        "#ecac74",
+        2,
+      );
+      for (let j = 0; j < 35; j++) {
+        at(44 + j * 6, -143 + j * 0.71, 1, () => path("M0 0l-9 34", null, "#ffb56b70", 1.5));
       }
-      if (i === 3)
-        for (let j = 0; j < 6; j++) {
-          const [u, v] = specks[j];
+      path("M40 -104Q220 -74 261 -89L250 -82L40 -99Z", "#eb9e55");
+      c.restore();
+    }
+    roof(0, -99, 0.92);
+    for (let i = -2; i <= 2; i++) {
+      const x = i * 92;
+      glow(x, -65, 40, "#ff9c446e");
+      for (let k = 0; k < 10; k++)
+        rect(x + 5 * sin(k + t) - 12, 17 + k * 4, 6 + 18 * sin(2 + k) ** 2, 1.5, "#ffb55772");
+    }
+  }
+  function paintFans() {
+    // Fans of incense sticks drying in the sun at Thủy Xuân.
+    const colors = ["#d62d46", "#ffae34", "#cf4c94", "#e75423", "#ad447e"];
+    const bundle = (x, y, scale, n) =>
+      at(x, y, scale, () => {
+        glow(0, -88, 115, colors[n] + "45");
+        for (let j = 0; j < 104; j++) {
+          const [u, v, z] = specks[j + 20 * n],
+            a = (j / 103 - 0.5) * 1.41;
           at(
-            x - w * 0.2 + u * w * 0.34 + sin(t * 0.2) * 26,
-            y - 74 - shift + v * 42,
-            0.44 + u * 0.44,
-            () => path("M-14 -5Q-4 -5 0 0Q5 -8 16 -9Q5 -4 0 4Q-6 -3 -14 -5", "#141829"),
+            0,
+            0,
+            1,
+            () => {
+              rect(-1, -126 - v * 11, 2.1, 142, "#df9853");
+              rect(-1.5, -140 - u * 16, 3, 88 + v * 12, colors[n]);
+              if (z > 0.45) rect(-1, -143 - u * 16, 1.1, 88, "#ffe99467");
+              dot(0, -140 - u * 16, 1.45, "#ffdf9966");
+            },
+            a,
           );
         }
+        path("M-12 -14L-16 13Q0 19 16 13L12 -14Z", "#c98242");
+        rect(-12, -10, 24, 6, "#651828");
+        rect(-12, -9, 24, 1.6, "#ffd489");
+      });
+    path(
+      "M-181 -31H181L261 45L169 68H-169L-261 45Z",
+      grad(-31, 100, "#4f2531", "#813d29", "#311c23"),
+      "#bf7f51",
+      2,
+    );
+    for (let j = 0; j < 9; j++) rect(-175 - j * 7, -17 + 9 * j, 350 + j * 14, 1.4, "#ce8d5459");
+    for (let j = 0; j < 4; j++) bundle((j - 1.5) * 114, -36, 1.09, [4, 1, 0, 2][j]);
+    for (let j = 0; j < 5; j++) bundle((j - 2) * 96, 16, 0.84, [1, 0, 3, 4, 1][j]);
+    for (let j = 0; j < 3; j++) bundle((j - 1) * 102, 56, 0.72, [2, 1, 0][j]);
+  }
+  // Cache the 1,248 individual sticks. Only the reflected light moves.
+  let fans;
+  function incense(t) {
+    if (!fans) {
+      fans = document.createElement("canvas");
+      fans.width = 1240;
+      fans.height = 640;
+      const scene = c;
+      c = fans.getContext("2d");
+      c.setTransform(2, 0, 0, 2, 620, 480);
+      paintFans();
+      c = scene;
     }
-    const crossing = (y) => Math.exp(-(((y - span) / 190) ** 2));
-    const bend = (y) => {
-      const curve = 0.25 * sin((y - palace) / 208 + 0.86) + 0.08 * cos((y - palace) / 110);
-      return curve + crossing(y) * ((small ? 0.06 : 0.135) - curve);
-    };
-    const width = (y) => {
-      const radius = 0.35 + 0.09 * sin(y / 139) + 0.041 * cos(y / 83);
-      return radius + crossing(y) * ((small ? 0.405 : 0.32) - radius);
-    };
+    c.drawImage(fans, -310, -240, 620, 320);
+    for (let i = 0; i < 44; i++) {
+      const [u, v, z, k] = specks[i];
+      rect((u - 0.5) * 420 + 5 * sin(k + t), 76 + 18 * v, 6 + z * 12, 1.2, "#ffd58054");
+    }
+  }
+  function riverMusic(t) {
+    at(
+      26 * sin(0.16 * t),
+      8 + 2 * sin(t),
+      1,
+      () => {
+        path("M-170 -39Q-19 -29 167 -42L132 -1H-118Z", "#0a1523", "#ca9056", 2);
+        path("M-152 -29Q0 -20 151 -32L143 -23Q0 -12 -144 -22Z", "#c23d29");
+        rect(-106, -91, 209, 54, "#532633");
+        for (let i = -4; i <= 4; i++) {
+          const x = i * 22;
+          rect(x - 9, -86, 17, 41, grad(-86, 41, "#e4874f", "#ffdf81"));
+          rect(x, -86, 1.5, 40, "#72322a");
+          rect(x - 9, -58, 17, 2, "#72322a");
+        }
+        roof(0, -74, 1.2);
+        path(
+          "M109 -19Q148 -34 145 -73L128 -93L149 -88L142 -112L164 -92L201 -83L192 -71L168 -71Q183 -8 128 -4Z",
+          "#df8939",
+          "#ffd489",
+          2,
+        );
+        path("M153 -67Q151 -35 133 -23L165 -42L155 -38L170 -60", "#bc3732");
+        dot(166, -85, 4, "#491c1f");
+        dot(167, -86, 1.6, "#fffee3");
+        for (const x of [-104, -62, 58, 100]) {
+          glow(x, -73, 28, "#ff9e286e");
+          dot(x, -73, 7, "#fa6939");
+          rect(x - 1, -68, 2, 11, "#ffbf63");
+          for (let j = 0; j < 14; j++)
+            rect(x - 10 + 6 * sin(t + j + x), 5 + j * 4, 14 + 5 * sin(j), 1.5, "#ffbf6172");
+        }
+      },
+      0.013 * sin(t),
+    );
+    for (let i = 0; i < 16; i++) {
+      const [u, v, z, k] = specks[i + 33];
+      lamp((u - 0.5) * 562 + 10 * sin(k + t * 0.28), 22 + v * 73, 0.4 + z * 0.8, t + k);
+    }
+  }
+  // Interpolate the sky, ridgelines, river light and reflections together.
+  function painting(ctx, w, h, t, top, stops, moving, dusk) {
+    c = ctx;
+    function mix(a, b) {
+      if (dusk === 0) return a;
+      if (dusk === 1) return b;
+      const rgb = [1, 3, 5].map((i) =>
+        Math.round(
+          parseInt(a.slice(i, i + 2), 16) * (1 - dusk) + parseInt(b.slice(i, i + 2), 16) * dusk,
+        ),
+      );
+      return "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join("");
+    }
+    const y0 = Math.max(0, top - 160),
+      y1 = top + h + 180;
+    const parallax = (y, rate) =>
+      moving ? Math.tanh((y - top - h * 0.5) / Math.max(h, 420)) * rate : 0;
+    const first = stops[0].y,
+      end = stops.at(-1).y;
+    const glowColor = mix("#66dabb", "#ff9951");
+    const glint = mix("#ffeeb6", "#ffd36e");
+    const deep = mix("#071925", "#210f20");
+    const ridgeColors = [
+      mix("#427878", "#bd5e4f"),
+      mix("#224e58", "#7c3240"),
+      mix("#112e37", "#401931"),
+    ];
+    c.save();
+    c.translate(0, -top);
+    rect(
+      0,
+      y0,
+      w,
+      y1 - y0,
+      grad(
+        first - 510,
+        end - first + 1050,
+        deep,
+        mix("#0d3035", "#491831"),
+        mix("#0f2739", "#38162f"),
+        mix("#0d3037", "#602436"),
+        deep,
+      ),
+    );
+    // Interpolate between the measured landscape centers. The river follows each bend
+    // even if a localized project description or a live demo changes height.
+    function course(y) {
+      let i = 0;
+      while (i < stops.length - 1 && y > stops[i + 1].y) i++;
+      const a = stops[i],
+        b = stops[i + 1] || a;
+      const f = clamp((y - a.y) / Math.max(1, b.y - a.y));
+      return a.x + (b.x - a.x) * f * f * (3 - 2 * f) + sin((y - first) / 109) * w * 0.034;
+    }
     const bank = (y, side) =>
-      w * (0.5 + bend(y) + side * width(y)) + side * (5 * sin(y / 13) + 2 * cos(y / 4));
-    // A single water surface crosses every section. Shoreline paths are calculated
-    // only for the visible stretch, so mobile devices never allocate a page-sized bitmap.
+      course(y) +
+      side *
+        (w * (0.266 + 0.052 * sin(y / 164) + 0.018 * cos(y / 64)) + 4 * sin(y / 13) + 2 * cos(y / 5));
+    const water = mix("#3da99c", "#e06755");
     c.save();
     c.beginPath();
     const start = Math.floor(y0 / 5) * 5,
@@ -462,43 +586,155 @@ const Hue = (() => {
     for (let y = start; y <= finish; y += 5) c.lineTo(bank(y, -1), y);
     for (let y = finish; y >= start; y -= 5) c.lineTo(bank(y, 1), y);
     c.closePath();
-    c.fillStyle = grad(
-      palace - 350,
-      end - palace + 640,
-      "#21545a74",
-      "#44858d7a",
-      "#25667372",
-      "#4c607e8a",
-      "#8b618454",
-      "#394e6870",
-      "#28606f91",
-      "#102f4070",
-    );
-    c.strokeStyle = "#acdab125";
-    c.lineWidth = 2;
+    c.fillStyle = water + "28";
+    c.strokeStyle = glowColor + "21";
+    c.lineWidth = 1.5;
     c.fill();
     c.stroke();
     c.clip();
     for (let row = Math.floor(y0 / 280); row <= Math.ceil(y1 / 280); row++) {
-      const y = 280 * row;
-      for (let j = 0; j < 130; j++) {
-        const [u, v, z, k] = specks[(j + row * 37) % specks.length];
-        const d = y + 280 * v;
-        rect(w * u + sin(k + t * 0.7) * 8, d, 4 + z * 34, 0.6 + z * 0.6, "#bcf7f423");
+      for (let j = 0; j < 140; j++) {
+        const [u, v, z, k] = specks[(j + row * 37) % specks.length],
+          d = row * 280 + 280 * v;
+        rect(w * u + sin(k + t * 0.7) * 8, d, 4 + z * 34, 0.6 + z * 0.6, glowColor + "32");
         if (j % 3 === 0) {
-          c.globalAlpha = 0.22 + 0.11 * cos(k + t * 1.3);
-          rect(
-            w * (0.5 + bend(d) + (u - 0.5) * 0.085) + 5 * sin(t + k),
-            d,
-            4 + z * 22,
-            0.9,
-            "#ffe49f",
-          );
+          c.globalAlpha = 0.13 + 0.09 * cos(k + t * 1.3);
+          rect(course(d) + (u - 0.5) * w * 0.115 + 5 * sin(t + k), d, 4 + z * 22, 0.9, glint);
+          c.globalAlpha = 1;
         }
-        c.globalAlpha = 1;
       }
     }
     c.restore();
+    for (const [i, stop] of stops.entries()) {
+      const { x, y, view, width } = stop;
+      if (y < y0 - 450 || y > y1 + 450) continue;
+      const s = Math.min(1.14, width / 610);
+      const offset = parallax(y, 56) * s;
+      const horizon = y - offset;
+      glow(x, horizon - 92 * s, 475 * s, glowColor + "96");
+      glow(x, horizon - 86 * s, 220 * s, mix("#aeffcf", "#ffba57") + "65");
+      // A broad moonlit disk over the hills, a low amber sun at dusk.
+      if (["bridge", "mountains", "boats", "river"].includes(view)) {
+        const a = view === "river" ? -86 : view === "boats" ? 150 : view === "mountains" ? -124 : 86;
+        const r = view === "mountains" ? 88 : 61;
+        at(x + a * s, horizon - (165 - 42 * dusk) * s, s, () => {
+          glow(0, 0, r * 2.55, mix("#deffbd", "#ffb331") + "88");
+          dot(0, 0, r, grad(-r, 2 * r, "#fff5cd", mix("#aee6c3", "#ff9736")));
+          c.strokeStyle = "#fff7d53d";
+          c.lineWidth = 1;
+          for (const ring of [1.13, 1.22]) {
+            c.beginPath();
+            c.arc(0, 0, r * ring, 0, tau);
+            c.stroke();
+            c.setLineDash([3, 9]);
+          }
+        });
+      }
+      for (let layer = 0; layer < 3; layer++) {
+        const base = y + (-85 + 31 * layer) * s - offset * (1 - 0.22 * layer);
+        const amp = s * (view === "mountains" ? 46 : 28);
+        c.beginPath();
+        c.moveTo(0, base + 100);
+        for (let a = 0; a < w + 5; a += 4) {
+          const z = (a - x) / s;
+          const ridge =
+            sin(z / 122 + layer * 2 + i) +
+            0.54 * sin(z / 54 + i) +
+            0.21 * cos(z / 20 + layer) +
+            0.08 * sin(z * 0.41);
+          const crown =
+            view === "mountains" && layer === 1 ? -85 * clamp(1 - (Math.abs(z) - 55) / 168) : 0;
+          c.lineTo(a, base + crown * s + ridge * amp * Math.max(0.14, 1 + crown / 85));
+        }
+        c.lineTo(w + 6, base + 100);
+        c.closePath();
+        const shade = ridgeColors[layer];
+        c.fillStyle = grad(base - amp, amp + 98, shade + "f2", shade + "bf", shade + "00");
+        c.fill();
+      }
+      if (["gate", "mountains", "covered", "bridge"].includes(view)) {
+        for (let j = 0; j < 7; j++) {
+          const [u, v] = specks[j + 4 * i];
+          at(
+            x + ((u - 0.5) * 416 + sin(t * 0.19) * 24) * s,
+            horizon - (162 + v * 86) * s,
+            (0.36 + u * 0.6) * s,
+            () => path("M-14 -5Q-4 -5 0 0Q5 -8 16 -9Q5 -4 0 4Q-6 -3 -14 -5", deep),
+          );
+        }
+      }
+      at(x, y - parallax(y, 17) * s, s, () => {
+        for (let j = 0; j < 114; j++) {
+          const [u, v, z, k] = specks[j + 43];
+          c.globalAlpha = (0.25 + sin(k + t) * 0.12) * (1 - v);
+          rect((u - 0.5) * 560 + 6 * sin(k + t), v * 128, 5 + z * 39, 1 + z, glint);
+        }
+        c.globalAlpha = 1;
+        if (view === "gate") {
+          shore(-252, -4, 0.59, -1);
+          shore(252, -4, 0.59, 1);
+          gate(0, 5, 0.73);
+          rect(-262, 4, 524, 6, deep);
+          rect(-262, 6, 524, 1.6, glint + "a9");
+          for (let j = -2; j <= 2; j++) {
+            for (let k = 0; k < 12; k++)
+              rect(j * 89 - 7 + 5 * sin(t + k + j), 14 + k * 3, 6 + 8 * sin(k) ** 2, 1.6, "#ffbe696e");
+          }
+          lotus(-188, 62, 0.68, t);
+          lotus(-147, 72, 0.44, t + 1);
+          lamp(123 + sin(t * 0.45) * 9, 66, 0.94, t);
+        } else if (view === "bridge") {
+          shore(-268, -18, 0.68, -1);
+          shore(268, -18, 0.68, 1);
+          bridge(-268, -18, 536, t);
+          boat(84 + 36 * sin(t * 0.22), 50, 1.05, t);
+          for (let n = 0; n < 6; n++) lamp(-188 + n * 36, 33 + sin(n) * 17, 0.48 + n * 0.054, t + n);
+        } else if (view === "lotus") {
+          for (let j = 0; j < 16; j++) {
+            const [u, v, z] = specks[j + 51];
+            at((u - 0.5) * 470, 4 + v * 66, 0.55 + z * 0.8, () =>
+              path(
+                "M-51 0Q-36 -16 40 -7L0 0L52 -3Q53 15 -22 9Q-52 8 -51 0",
+                mix("#146056", "#6d4836"),
+                glowColor + "91",
+              ),
+            );
+          }
+          conicalHat(-36, 0, 1.48);
+          for (const [a, b, z] of [
+            [-212, 8, 0.72],
+            [-167, 30, 1.05],
+            [-96, 53, 0.58],
+            [84, 39, 0.72],
+            [143, 23, 1.14],
+            [209, 8, 0.6],
+          ])
+            lotus(a, b, z, t + a);
+        } else if (view === "mountains") {
+          shore(-234, -4, 0.71, -1);
+          boat(-80 + sin(t * 0.2) * 37, 26, 0.92, t);
+          for (let j = 0; j < 9; j++)
+            lamp(22 + j * 19, 36 + sin(j * 19) * 34, 0.45 + j * 0.068, t + j);
+        } else if (view === "boats") riverMusic(t);
+        else if (view === "covered") {
+          shore(-248, -24, 1, -1);
+          shore(248, -24, 1, 1);
+          coveredBridge(t);
+          lotus(-175, 58, 0.77, t);
+          lotus(167, 53, 0.6, t + 1);
+        } else if (view === "incense") incense(t);
+        else if (view === "river") {
+          shore(64, -18, 1.2, 1);
+          pagoda(104, -18, 1.03);
+          boat(-111 + sin(t * 0.25) * 14, 18, 0.95, t);
+          c.save();
+          c.translate(-262, 0);
+          fleet(524, 10, 91, t);
+          c.restore();
+        }
+      });
+    }
+
     // Fine mist, bamboo silhouettes and fireflies unite the open spaces.
     for (let row = Math.floor(y0 / 290); row <= Math.ceil(y1 / 290); row++) {
       const y = row * 290;
@@ -507,7 +743,7 @@ const Hue = (() => {
       c.save();
       c.translate(w * (0.5 + sign * 0.29) + sin(t * 0.18 + row) * 26, y - drift);
       c.scale(1, 0.15);
-      glow(0, 0, w * 0.48, "#d7ffec27");
+      glow(0, 0, w * 0.48, glowColor + "24");
       c.restore();
       c.save();
       c.translate(sign === 1 ? 0 : w, y + drift * 0.36);
@@ -515,7 +751,7 @@ const Hue = (() => {
       const size = Math.min(1.3, w / 1120);
       c.scale(size, size);
       c.rotate(0.13 * sin(row) + 0.024 * sin(t * 0.67));
-      path("M-5 144Q9 7 112 -90M-2 122Q24 20 97 22M24 42Q40 -61 21 -134", null, "#031622c4", 3);
+      path("M-5 144Q9 7 112 -90M-2 122Q24 20 97 22M24 42Q40 -61 21 -134", null, deep + "c4", 3);
       for (let k = 0; k < 16; k++) {
         const [u, v, z] = specks[(k + row * 7) % specks.length];
         const x = k < 10 ? 8 + u * 88 : 29 - 7 * u;
@@ -524,7 +760,7 @@ const Hue = (() => {
           x,
           p,
           0.47 + z * 0.8,
-          () => path("M0 0Q17 -10 68 23Q34 16 0 0", "#031621cd"),
+          () => path("M0 0Q17 -10 68 23Q34 16 0 0", deep + "cd"),
           v * 1.86 - 0.87,
         );
       }
@@ -533,9 +769,9 @@ const Hue = (() => {
         const [u, v, z, k] = specks[(j + row * 19) % specks.length];
         const x = w * u + sin(k + t * 0.41) * 9,
           p = y + v * 290 + cos(t * 0.35 + k) * 8;
-        c.globalAlpha = 0.34 + 0.28 * sin(t + k);
-        dot(x, p, 0.5 + z * 1.15, "#f4db98");
-        if (z > 0.76) glow(x, p, 8, "#ffcf817a");
+        c.globalAlpha = 0.5 + 0.31 * sin(t + k);
+        dot(x, p, 0.5 + z * 1.15, glint);
+        if (z > 0.76) glow(x, p, 8, glowColor + "76");
       }
       c.globalAlpha = 1;
     }
@@ -543,10 +779,10 @@ const Hue = (() => {
       c.save();
       c.translate(x, y);
       c.scale(s * side, s);
-      path("M-40 29Q-30 21 -10 18L-8 1Q65 -3 106 -14Q180 -15 245 21L110 27Z", "#071b25");
+      path("M-40 29Q-30 21 -10 18L-8 1Q65 -3 106 -14Q180 -15 245 21L110 27Z", deep);
       for (let i = 0; i < 34; i++) {
         const [u, v, z] = specks[i];
-        dot(18 + 170 * u, 8 - v * 29 * sin(u * Math.PI), 8 + z * 13, "#071b25");
+        dot(18 + 170 * u, 8 - v * 29 * sin(u * Math.PI), 8 + z * 13, deep);
       }
       for (let i = 0; i < 20; i++) {
         const [u, v, z, k] = specks[i];
@@ -554,71 +790,13 @@ const Hue = (() => {
       }
       c.restore();
     }
-    // Landmarks follow the same river across the whole page.
-    if (visible(palace)) {
-      const x = w * (small ? 0.68 : 0.715),
-        s = Math.min((w * (small ? 0.58 : 0.47)) / 710, 1.01);
-      const p = palace - parallax(palace, 16);
-      c.save();
-      c.translate(x, p);
-      c.scale(1, 0.11);
-      glow(0, 0, s * 468, "#07191ee8");
-      c.restore();
-      for (const side of [-1, 1]) shore(x + side * 348 * s, p - 11 * s, s * 0.68, side);
-      gate(x, p, s);
-      rect(x - 356 * s, p - 2 * s, 712 * s, 9 * s, "#101c23");
-      rect(x - 356 * s, p, 712 * s, 1.6 * s, "#d6aa6c99");
-      for (let j = -2; j <= 2; j++) {
-        for (let i = 0; i < 11; i++) {
-          const [u, v, z, k] = specks[11 * (j + 2) + i];
-          c.globalAlpha = (1 - v) * 0.65;
-          rect(
-            x + (j * 122 + (u - 0.5) * 32 + 5 * sin(t + k)) * s,
-            p + (9 + v * 38) * s,
-            (4 + z * 15) * s,
-            1.25,
-            "#ecc28b",
-          );
-        }
-      }
-      c.globalAlpha = 1;
-    }
-    if (visible(span)) {
-      const length = w * (small ? 0.82 : 0.65),
-        p = span - parallax(span, 15);
-      const startX = w * (small ? 0.15 : 0.31);
-      shore(startX, p - 22, length / 840, -1);
-      shore(startX + length, p - 22, length / 840, 1);
-      bridge(startX, p - 22, length, t);
-      boat(w * 0.73 + 10 * sin(t * 0.23), p + 26, Math.min(0.82, w / 880), t);
-    }
-    if (visible(pond)) {
-      const x = w * (small ? 0.36 : 0.29),
-        y = pond - parallax(pond, 18),
-        s = Math.min(1, w / 750);
-      conicalHat(x, y - 4, s);
-      for (const [a, b, z] of [
-        [-134, 1, 0.76],
-        [-101, 18, 0.98],
-        [84, 9, 0.71],
-        [164, 15, 1.19],
-        [213, 12, 0.65],
-      ])
-        lotus(x + a * s, y + b, z * s, t + a);
-    }
-    if (visible(end)) {
-      const p = end - parallax(end, 12),
-        s = Math.min(1, w / 720);
-      const x = w * (small ? 0.82 : 0.418);
-      shore(x - 38 * s, p - 22, s, 1);
-      pagoda(x, p - 22, s * 0.72);
-      boat(w * (small ? 0.36 : 0.245) + sin(t * 0.25) * 14, p + 28, s * 0.94, t);
-      fleet(w, p, small ? 116 : 168, t);
-    }
+
     const shadow = c.createLinearGradient(0, 0, w, 0);
-    shadow.addColorStop(0, "#040c16a1");
-    shadow.addColorStop(0.48, "#060d1936");
-    shadow.addColorStop(1, "#0509182e");
+    shadow.addColorStop(0, deep + "85");
+    shadow.addColorStop(0.23, deep + "08");
+    shadow.addColorStop(0.5, deep + "45");
+    shadow.addColorStop(0.77, deep + "08");
+    shadow.addColorStop(1, deep + "85");
     rect(0, y0, w, y1 - y0, shadow);
     c.restore();
   }

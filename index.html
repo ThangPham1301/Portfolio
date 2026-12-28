@@ -54,6 +54,15 @@
           <a href="#contact" data-vi="Liên hệ">Contact</a>
         </nav>
         <div class="actions">
+          <button id="light" type="button" aria-label="Switch to sunset">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <g class="sun">
+                <circle cx="12" cy="12" r="5" />
+                <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+              </g>
+              <path class="moon" d="M21 14A9 9 0 0110 3 9 9 0 1021 14ZM17 3v6m-3-3h6" />
+            </svg>
+          </button>
           <button id="effects" aria-label="Pause motion" title="Pause motion">
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="10" />
@@ -323,9 +332,9 @@
           </div>
         </div>
       </section>
-      <section id="skills" class="wrap section">
-        <div class="vista">
-          <span aria-hidden="true" data-view="gate"></span>
+      <section id="skills" class="wrap section chapter east">
+        <div class="landmark" data-view="gate"><span data-vi="Ngọ Môn">Ngọ Môn Gate</span></div>
+        <div class="skill-copy">
           <div class="title">
             <div>
               <div class="eyebrow"><i></i>02 <span data-vi="Kỹ năng">Skills</span></div>
@@ -333,14 +342,13 @@
             </div>
             <button class="toggle" id="motion" type="button"></button>
           </div>
+          <div class="rail"><div id="track"></div></div>
+          <div class="stack-groups" id="capabilities"></div>
         </div>
-        <div class="rail"><div id="track"></div></div>
-        <div class="stack-groups" id="capabilities"></div>
       </section>
 
       <section class="wrap section work" id="work">
         <div class="vista">
-          <span aria-hidden="true" data-view="bridge"></span>
           <div class="eyebrow"><i></i>03 <span data-vi="Dự án tiêu biểu">Selected work</span></div>
           <div class="title">
             <h2 data-vi="Dự án">Projects</h2>
@@ -362,60 +370,64 @@
         >
       </section>
       <section id="contact">
-        <span aria-hidden="true" data-view="river"></span>
-        <div class="wrap contact-layout">
-          <div>
-            <div class="eyebrow"><i></i>04 <span data-vi="Liên hệ">Contact</span></div>
-            <h2 data-vi="Kết nối với mình">Let’s connect</h2>
-            <div class="mail-line">
-              <a class="email textlink" href="mailto:Hahanh2991@gmail.com"
-                >Hahanh2991@gmail.com <svg><use href="#arrow" /></svg
-              ></a>
-              <button id="copy-mail" title="Copy email address" aria-label="Copy email address">
-                <svg aria-hidden="true" viewBox="0 0 24 24">
-                  <rect x="8" y="8" width="12" height="13" rx="2" />
-                  <path d="M16 5V3H4v13h1" />
-                </svg></button
-              ><span class="copy-state" role="status"></span>
-            </div>
-            <div class="socials">
-              <a class="textlink" href="https://github.com/ThangPham1301"
-                >GitHub <svg><use href="#arrow" /></svg></a
-              ><a
-                class="textlink"
-                href="https://www.linkedin.com/in/th%E1%BA%AFng-ph%E1%BA%A1m-nh%E1%BA%ADt-b7b239459/"
-                >LinkedIn <svg><use href="#arrow" /></svg></a
-              ><a class="textlink" href="https://www.instagram.com/phamnhatthang2991/"
-                >Instagram <svg><use href="#arrow" /></svg></a
-              ><a class="textlink" href="https://www.facebook.com/pham.nhat.thang.959719"
-                >Facebook <svg><use href="#arrow" /></svg
-              ></a>
-            </div>
+        <div class="wrap chapter west">
+          <div class="landmark" data-view="river">
+            <span data-vi="Chùa Thiên Mụ">Thiên Mụ Pagoda</span>
           </div>
-          <form id="letter">
-            <label
-              ><span data-vi="Họ tên">Name</span
-              ><input name="sender" autocomplete="name" maxlength="80" required /></label
-            ><label
-              >Email<input
-                name="email"
-                type="email"
-                autocomplete="email"
-                maxlength="100"
-                required /></label
-            ><label
-              ><span data-vi="Chủ đề">Subject</span
-              ><input name="subject" maxlength="110" required /></label
-            ><label
-              ><span data-vi="Lời nhắn">Message</span
-              ><textarea name="message" rows="3" maxlength="800" required></textarea></label
-            ><button class="button bright" type="submit">
-              <span data-vi="Mở bản nháp email">Open email draft</span
-              ><svg><use href="#arrow" /></svg></button
-            ><small data-vi="Kiểm tra và gửi trong ứng dụng email của bạn."
-              >Review and send in your email app.</small
-            >
-          </form>
+          <div class="contact-layout">
+            <div>
+              <div class="eyebrow"><i></i>04 <span data-vi="Liên hệ">Contact</span></div>
+              <h2 data-vi="Kết nối với mình">Let’s connect</h2>
+              <div class="mail-line">
+                <a class="email textlink" href="mailto:Hahanh2991@gmail.com"
+                  >Hahanh2991@gmail.com <svg><use href="#arrow" /></svg
+                ></a>
+                <button id="copy-mail" title="Copy email address" aria-label="Copy email address">
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <rect x="8" y="8" width="12" height="13" rx="2" />
+                    <path d="M16 5V3H4v13h1" />
+                  </svg></button
+                ><span class="copy-state" role="status"></span>
+              </div>
+              <div class="socials">
+                <a class="textlink" href="https://github.com/ThangPham1301"
+                  >GitHub <svg><use href="#arrow" /></svg></a
+                ><a
+                  class="textlink"
+                  href="https://www.linkedin.com/in/th%E1%BA%AFng-ph%E1%BA%A1m-nh%E1%BA%ADt-b7b239459/"
+                  >LinkedIn <svg><use href="#arrow" /></svg></a
+                ><a class="textlink" href="https://www.instagram.com/phamnhatthang2991/"
+                  >Instagram <svg><use href="#arrow" /></svg></a
+                ><a class="textlink" href="https://www.facebook.com/pham.nhat.thang.959719"
+                  >Facebook <svg><use href="#arrow" /></svg
+                ></a>
+              </div>
+            </div>
+            <form id="letter">
+              <label
+                ><span data-vi="Họ tên">Name</span
+                ><input name="sender" autocomplete="name" maxlength="80" required /></label
+              ><label
+                >Email<input
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  maxlength="100"
+                  required /></label
+              ><label
+                ><span data-vi="Chủ đề">Subject</span
+                ><input name="subject" maxlength="110" required /></label
+              ><label
+                ><span data-vi="Lời nhắn">Message</span
+                ><textarea name="message" rows="3" maxlength="800" required></textarea></label
+              ><button class="button bright" type="submit">
+                <span data-vi="Mở bản nháp email">Open email draft</span
+                ><svg><use href="#arrow" /></svg></button
+              ><small data-vi="Kiểm tra và gửi trong ứng dụng email của bạn."
+                >Review and send in your email app.</small
+              >
+            </form>
+          </div>
         </div>
       </section>
     </main>
