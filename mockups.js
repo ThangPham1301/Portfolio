@@ -14,6 +14,7 @@ const state = {
   fan: true,
   door: false,
   online: true,
+  confirmation: 0,
 };
 // Only discrete demo choices are carried between the gallery and its detail pages.
 const choices = {
@@ -21,6 +22,7 @@ const choices = {
   method: ["COD", "VietQR"],
   qty: [1, 2, 3, 4, 5, 6, 7, 8, 9],
   q: [0, 1],
+  confirmation: [0, 1, 2],
   tab: [0, 1, 2],
   pick: [0, 1],
 };
@@ -87,6 +89,25 @@ const previews = {
  <div class="sum">${t("Total", "Tổng")}<output>${money(s.qty * 195000)}</output></div>
  ${control("order", s.ordered ? t("Back to cart", "Về giỏ hàng") : t("Try placing an order", "Thử đặt hàng"))}</div></div>`;
   },
+  "welfare-erp"() {
+    const step = state.confirmation,
+      done = step === 2;
+    const items = [750000, 500000, 600000];
+    const title = t("Payment batch", "Đợt chi");
+    return `<div class="welfare">
+      <div class="erp-top"><strong><i></i> ERPNext</strong><span>${t("Sample data", "Dữ liệu mẫu")}</span></div>
+      <div class="erp-heading"><b>${title} #07</b><span>✓ ${t("Approved", "Đã duyệt")}</span></div>
+      <div class="erp-progress"><i style="width:${done ? 100 : 33.33}%"></i></div>
+      <div class="erp-items">${items
+        .map((amount, i) => {
+          const recorded = done || i === 0;
+          return `<div><span>AS-0${i + 1}</span><strong>${money(amount)}</strong><span class="${recorded ? "recorded" : "pending"}">${recorded ? t("Confirmed", "Đã xác nhận") : t("Pending", "Đang chờ")}</span></div>`;
+        })
+        .join("")}</div>
+      <div class="erp-note" role="status">${[t("2 payments awaiting confirmation", "2 khoản chờ xác nhận"), t("Have both payments been made?", "Cả hai khoản đã được chi?"), t("All 3 payments confirmed", "Đã xác nhận đủ 3 khoản")][step]}</div>
+      <div class="erp-actions">${step === 1 ? control("cancel-batch", t("Cancel", "Hủy")) : ""}${control("batch", [t("Review 2 payments", "Kiểm tra 2 khoản"), t("Confirm both", "Xác nhận đã chi"), t("Reset demo", "Thử lại")][step])}</div>
+    </div>`;
+  },
   "document-qa"() {
     const qs = [
       [
@@ -145,6 +166,12 @@ document.addEventListener("click", (e) => {
   const pane = button.closest("[data-demo]");
   const [key, value] = button.dataset.act.split(":");
   switch (key) {
+    case "batch":
+      state.confirmation = (state.confirmation + 1) % 3;
+      break;
+    case "cancel-batch":
+      state.confirmation = 0;
+      break;
     case "size":
     case "method":
       state[key] = value;
@@ -186,5 +213,7 @@ document.addEventListener("click", (e) => {
   pane.querySelector(".stage").innerHTML = next;
   pane.dispatchEvent(new Event("demochange", { bubbles: true }));
   if (!document.activeElement?.matches(".voucher"))
-    pane.querySelector('[data-act="' + button.dataset.act + '"]')?.focus({ preventScroll: true });
+    pane
+      .querySelector('[data-act="' + (key === "cancel-batch" ? "batch" : button.dataset.act) + '"]')
+      ?.focus({ preventScroll: true });
 });

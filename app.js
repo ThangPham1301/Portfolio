@@ -15,6 +15,7 @@ const tags = (p) =>
   '<div class="tags">' + p.stack.map((x) => "<span>" + technology(x) + "</span>").join("") + "</div>";
 const repo = (path) => (path.startsWith("https:") ? path : root + path);
 const href = (p) => "project.html?project=" + p.id;
+const projectName = (p) => t(p.title, p.titleVi ?? p.title);
 const meta = (p, i) =>
   `<div class="meta">${String(i + 1).padStart(2, "0")} / ${p.type[lang]} · ${p.role}</div>`;
 const translatable = [...document.querySelectorAll("[data-vi]")];
@@ -80,9 +81,9 @@ function renderGallery() {
     .map((p, i) => {
       return `<article id="${p.id}" class="project p${i}">
  ${demo(p)}
- <div class="copy">${meta(p, i)}<h3><a href="${href(p)}">${p.title}</a></h3>
+ <div class="copy">${meta(p, i)}<h3><a href="${href(p)}">${projectName(p)}</a></h3>
  <p>${p.brief[lang]}</p>${tags(p)}
- <a class="explore" href="${href(p)}" aria-label="${t("View project", "Xem dự án")} ${p.title}">${t("View project", "Xem dự án")}${icon("arrow")}</a></div></article>`;
+ <a class="explore" href="${href(p)}" aria-label="${t("View project", "Xem dự án")} ${projectName(p)}">${t("View project", "Xem dự án")}${icon("arrow")}</a></div></article>`;
     })
     .join("");
   renderSkills();
@@ -97,7 +98,7 @@ function renderDetail() {
     $("#detail").innerHTML = back + "<h1>" + t("Project not found", "Không tìm thấy dự án") + "</h1>";
     return;
   }
-  document.title = (id === "innoir" ? "PBL6 · " : "") + p.title + " — Phạm Nhật Thắng";
+  document.title = (id === "innoir" ? "PBL6 · " : "") + projectName(p) + " — Phạm Nhật Thắng";
   const prev = projects[(i + projects.length - 1) % projects.length],
     next = projects[(i + 1) % projects.length];
   const links = p.commits.length
@@ -105,15 +106,15 @@ function renderDetail() {
     : "";
   $("#detail").innerHTML = `${back}
  <div class="study-top p${i}"><div>${meta(p, i)}
- <h1>${p.title}</h1><p>${p.brief[lang]}</p>${tags(p)}
+ <h1>${projectName(p)}</h1><p>${p.brief[lang]}</p>${tags(p)}
  <div class="period">${t("Contribution period", "Thời gian tham gia")} · ${p.period}</div>
- ${p.repos.length ? `<div class="links">${p.repos.map(([name, url]) => `<a class="button" href="${repo(url)}">${icon("github")} ${name}</a>`).join("")}</div>` : `<div class="private">${t("Team project · Private repository", "Dự án nhóm · Kho mã riêng tư")}</div>`}
+ ${p.repos.length ? `<div class="links">${p.repos.map(([name, url, branch]) => `<a class="button" href="${repo(url)}${branch ? "/tree/" + branch : ""}">${icon("github")} ${name}</a>`).join("")}</div>` : `<div class="private">${t("Team project · Private repository", "Dự án nhóm · Kho mã riêng tư")}</div>`}
  </div>${demo(p)}</div>
  ${architecture(p)}
 
  <section class="study-block efforts" id="work-notes"><div class="eyebrow"><i></i>02 · ${p.role}</div><h2>${t("My work", "Phần mình thực hiện")}</h2><ol class="contributions">${p.work.map((v, n) => `<li><strong>${facets[p.id].work[n][lang]}</strong>${v[lang]}</li>`).join("")}</ol>${links}</section>
  <section class="study-block pair decision" id="decision"><div><div class="eyebrow"><i></i>03 · ${t("Engineering", "Kỹ thuật")}</div><h2>${t("Design decision", "Quyết định kỹ thuật")}</h2></div><div class="decision-copy"><p>${p.decision[lang]}</p>${p.id === "innoir" ? refundExample() : ""}</div></section>
- <div class="pager"><a href="${href(prev)}"><small>← ${t("Previous", "Dự án trước")}</small>${prev.title}</a><a href="${href(next)}"><small>${t("Next", "Dự án sau")} →</small>${next.title}</a></div>`;
+ <div class="pager"><a href="${href(prev)}"><small>← ${t("Previous", "Dự án trước")}</small>${projectName(prev)}</a><a href="${href(next)}"><small>${t("Next", "Dự án sau")} →</small>${projectName(next)}</a></div>`;
 }
 function render() {
   document.documentElement.lang = t("en", "vi");

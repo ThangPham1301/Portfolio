@@ -6,17 +6,31 @@
     <title>Phạm Nhật Thắng — Full-stack Developer</title>
     <meta
       name="description"
-      content="Phạm Nhật Thắng builds web and mobile applications with React, Flutter and Python. Explore INNOIR Streetwear (PBL6), Gói Huế and four other projects."
+      content="Phạm Nhật Thắng builds web and mobile applications with React, Flutter and Python. Explore INNOIR Streetwear (PBL6), Gói Huế, Social Welfare ERP and four other projects."
     />
     <meta name="theme-color" content="#080d16" />
     <style>
+      html.preparing {
+        background: #080d16;
+      }
+      html.preparing body {
+        visibility: hidden;
+      }
       @media (prefers-reduced-motion: no-preference) {
         @view-transition {
           navigation: auto;
         }
       }
     </style>
-    <link rel="icon" href="assets/mark.svg" />
+    <script>
+      document.documentElement.classList.add("preparing");
+      window.addEventListener(
+        "DOMContentLoaded",
+        () => document.documentElement.classList.remove("preparing"),
+        { once: true },
+      );
+    </script>
+    <link rel="icon" type="image/svg+xml" href="assets/mark.svg?v=2" />
     <link rel="stylesheet" href="assets/fonts/fonts.css" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="experience.css" />
@@ -45,7 +59,7 @@
       <div class="meter" aria-hidden="true"></div>
       <div class="wrap bar">
         <a href="#top" class="brand" aria-label="Phạm Nhật Thắng"
-          ><img src="assets/mark.svg" width="36" height="36" alt="" />Thắng<span>.</span></a
+          ><img src="assets/mark.svg" width="40" height="40" alt="" />Thắng<span>.</span></a
         >
         <nav id="nav">
           <a href="#about" data-vi="Giới thiệu">About</a>
@@ -362,6 +376,7 @@
           ><p>
             <a href="project.html?project=innoir">PBL6 · INNOIR Streetwear</a> ·
             <a href="https://github.com/ThangPham1301/TM-T">Gói Huế</a> ·
+            <a href="https://github.com/tuanhung-1/CSHTTT/tree/thang">Social Welfare ERP</a> ·
             <a href="https://github.com/ThangPham1301/RAG_BE_QLDA01">Document Q&amp;A</a> ·
             <a href="https://github.com/leminhkhai345/Spotify-Mini">Spotify Mini</a> ·
             <a href="https://github.com/ThangPham1301/FE_GrabTutor">GrabTutor</a> ·

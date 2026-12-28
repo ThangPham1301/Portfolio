@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Phạm Nhật Thắng">
+  <defs>
+    <linearGradient id="silk" x1=".14" y1="0" x2=".85" y2="1">
+      <stop stop-color="#ffedb1"/><stop offset="1" stop-color="#ff905d"/>
+    </linearGradient>
+  </defs>
+  <path d="M27 3H69L93 27V69L69 93H27L3 69V27Z" fill="#2b1123" stroke="#ffca74" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M34 30a14 14 0 0 1 28 0Q48 23 34 30Z" fill="#ffca74"/>
+  <path d="M12 28Q22 38 36 33Q48 29 60 33Q74 38 84 28Q80 46 59 45Q55 45 55 51V65L41 60V51Q41 45 37 45Q16 46 12 28Z" fill="url(#silk)"/>
+  <path d="M16 69Q29 56 48 65T80 61Q73 80 48 72T16 69Z" fill="#ffca74"/>
+  <path d="M27 77Q33 70 46 76T67 79Q57 86 45 81T27 77Z" fill="url(#silk)"/>
+</svg>

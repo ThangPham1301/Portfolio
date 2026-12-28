@@ -2,7 +2,7 @@
 
 [View the live portfolio ↗](https://pham-nhat-thang.vercel.app/)
 
-A bilingual, static portfolio with six interactive case studies, led by [PBL6 · INNOIR Streetwear](https://pham-nhat-thang.vercel.app/project.html?project=innoir). Open index.html in a browser. The site uses local assets and has no build step or external runtime dependencies.
+A bilingual, static portfolio with seven interactive case studies, led by [PBL6 · INNOIR Streetwear](https://pham-nhat-thang.vercel.app/project.html?project=innoir), Gói Huế and [Social Welfare ERP](https://pham-nhat-thang.vercel.app/project.html?project=welfare-erp). Open index.html in a browser. The site uses local assets and has no build step or external runtime dependencies.
 
 The portrait sways gently in the breeze. Drag and release it with a mouse or a finger. A quick flick carries more momentum than holding the frame before letting go. You can also tap the frame or focus it and use the arrow keys. Escape stops the swing until the next interaction. Reduced motion allows direct dragging and keeps the portrait still on release.
 
@@ -10,9 +10,9 @@ The cord, frame and tassel share a physics simulation in pendant.js. The moonlig
 
 ## Editing
 
-The gallery opens with two full-width projects, followed by a two-column grid. It stacks on small screens. The river is a continuous decorative background. Its route is measured across the gallery in experience.js, independently of individual project cards. Use the sun or moon in the header to switch the lighting while scrolling.
+The gallery opens with three full-width projects, followed by a two-column grid. It stacks on small screens. The river is a continuous decorative background. Its route is measured across the gallery in experience.js, independently of individual project cards. Use the sun or moon in the header to switch the lighting and the T monogram while scrolling.
 
-The three-second introduction runs once per tab on the first unanchored visit. Replay it from the hero or [open the intro directly](https://pham-nhat-thang.vercel.app/?intro=1). Reduced motion skips the opening. The scrolling landscapes and opening share the procedural artwork in hue.js. The entire transition runs on the introDuration timeline in experience.js.
+The introduction plays on new visits and reloads. It counts three seconds of visible tab time. Returning from a case study, history navigation and reduced motion skip the opening. Replay it from the hero or [open the intro directly](https://pham-nhat-thang.vercel.app/?intro=1). The scrolling landscapes and opening share the procedural artwork in hue.js.
 
 - Edit the introduction and contact links in index.html. The default text is English. Vietnamese translations use data-vi.
 - Edit the skill cards and interactive project diagrams in architecture.js. The technology rail uses the icons in app.js.

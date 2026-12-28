@@ -121,10 +121,6 @@ footer {
 }
 .brand img {
   margin-right: 10px;
-  transition: filter .8s;
-}
-.sunset .brand img {
-  filter: sepia(1) saturate(1.7) hue-rotate(344deg);
 }
 .brand span,
 h1 span,
@@ -559,15 +555,18 @@ footer svg {
   order: -1;
 }
 .p2 {
-  --accent: #a1cfff;
+  --accent: #82e4cf;
 }
 .p3 {
-  --accent: #71edb6;
+  --accent: #a1cfff;
 }
 .p4 {
-  --accent: #c8b5ff;
+  --accent: #71edb6;
 }
 .p5 {
+  --accent: #c8b5ff;
+}
+.p6 {
   --accent: #ffbc8b;
 }
 .p0 h3,
@@ -1505,6 +1504,7 @@ figure img {
 }
 .study h1 {
   font-size: clamp(45px, 5vw, 78px);
+  text-wrap: balance;
   line-height: 1.08;
   margin: 24px 0;
   letter-spacing: -0.06em;
@@ -1667,5 +1667,130 @@ figure img {
   .chat,
   .collection {
     animation: arrive 0.25s ease-out;
+  }
+}
+
+/* Local, fictional records for the finance workflow. */
+.welfare-erp {
+  background: radial-gradient(ellipse at 80% 25%, #228379, #0d383e 62%, #10232d);
+}
+.welfare-erp .stage {
+  max-width: 440px;
+}
+.welfare {
+  color: #142834;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  background: #f6faf9;
+  --erp-pad: clamp(15px, 5cqw, 24px);
+  padding: 0 var(--erp-pad) 18px;
+}
+.erp-top,
+.erp-top strong,
+.erp-heading,
+.erp-actions,
+.erp-items > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.erp-top {
+  background: #113a3c;
+  color: #ecfcf6;
+  margin: 0 calc(-1 * var(--erp-pad)) 17px;
+  padding: 12px var(--erp-pad);
+  font-size: 14px;
+}
+.erp-top span {
+  font-size: 11px;
+  color: #bbdbd7;
+}
+.erp-top i {
+  width: 13px;
+  height: 13px;
+  border: 3px solid #65ddbd;
+  rotate: 45deg;
+  border-radius: 3px;
+}
+.erp-heading b {
+  font-size: clamp(17px, 5.4cqw, 23px);
+  letter-spacing: -0.04em;
+}
+.erp-heading span,
+.erp-items span:last-child {
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.6;
+  padding: 3px 8px;
+  border-radius: 7px;
+}
+.erp-heading span,
+.erp-items .recorded {
+  color: #096747;
+  background: #d6f4e5;
+}
+.erp-items .pending {
+  color: #8a4e11;
+  background: #fff0d8;
+}
+.erp-progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #dce7e4;
+  margin: 11px 0 5px;
+}
+.erp-progress i {
+  display: block;
+  height: 100%;
+  background: #118461;
+}
+.erp-items > div {
+  border-bottom: 1px solid #d9e3e1;
+  padding: 8px 0;
+}
+.erp-items strong {
+  margin-right: auto;
+}
+.erp-items span:first-child {
+  width: 19%;
+  font-size: 12px;
+  color: #506571;
+}
+.erp-note {
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  color: #375456;
+  margin: 12px 0 9px;
+}
+.erp-actions button {
+  background: #0d6259;
+  color: white;
+  border-radius: 9px;
+  padding: 11px;
+  flex: 1;
+}
+.erp-actions [data-act="cancel-batch"] {
+  background: #dce9e6;
+  color: #1d3f38;
+  flex: 0 0 30%;
+}
+@container (max-width:330px) {
+  .erp-heading span,
+  .erp-items span:last-child {
+    font-size: 10px;
+    padding: 3px 5px;
+  }
+  .erp-items strong {
+    font-size: 12px;
+  }
+  .erp-items > div,
+  .erp-heading {
+    gap: 4px;
+  }
+  .erp-top {
+    font-size: 13px;
   }
 }

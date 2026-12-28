@@ -79,6 +79,43 @@ const projects = [
     ],
   },
   {
+    id: "welfare-erp",
+    title: "Social Welfare ERP",
+    titleVi: "ERP An sinh xã hội",
+    type: ["Public services", "Dịch vụ công"],
+    role: "Full-stack",
+    stack: ["ERPNext", "Frappe", "Python", "JavaScript", "MariaDB"],
+    brief: [
+      "I built a workflow for ward staff to verify applications, submit batches for approval and record which benefits have been paid.",
+      "Mình xây dựng quy trình để cán bộ phường xác minh hồ sơ, trình duyệt theo đợt và ghi nhận các khoản trợ cấp đã chi.",
+    ],
+    work: [
+      [
+        "I built the screening and verification workflow in Frappe. I also adapted the interface for Vietnamese-speaking staff and added a shared verification form for groups of applications.",
+        "Mình xây dựng luồng rà soát và xác minh hồ sơ trên Frappe, Việt hóa giao diện và bổ sung biểu mẫu xác minh chung cho nhóm hồ sơ.",
+      ],
+      [
+        "I added a batch action for finance staff. It counts pending payments, asks for confirmation and reports how many records were updated.",
+        "Mình thêm chức năng xác nhận chi theo đợt cho cán bộ tài chính. Màn hình hiển thị số khoản đang chờ, yêu cầu xác nhận và báo số bản ghi đã cập nhật.",
+      ],
+    ],
+    repos: [["CSHTTT · thang", "https://github.com/tuanhung-1/CSHTTT", "thang"]],
+    commits: [
+      ["Verification workflow", "Luồng xác minh", 0, "af773b2a681ccb824c72352088d1d6019dc25d96"],
+      ["Batch confirmation", "Xác nhận chi theo đợt", 0, "3e91fd314a08d36879bb16c423fcebb87ca57226"],
+    ],
+    period: "11–12 / 2026",
+    flow: [
+      ["ERPNext", "Review the batch", "Rà soát đợt chi"],
+      ["Frappe", "Check permissions", "Kiểm tra quyền"],
+      ["MariaDB", "Update records", "Cập nhật hồ sơ"],
+    ],
+    decision: [
+      "A single batch can contain both pending and confirmed payments. I reused the individual confirmation logic for each pending record, so repeating the action leaves previously confirmed records untouched.",
+      "Một đợt có thể gồm cả khoản chờ xác nhận và khoản đã xác nhận. Mình dùng lại logic xác nhận từng khoản và chỉ xử lý các bản ghi đang chờ. Khi thao tác lặp lại, các khoản đã xác nhận vẫn giữ nguyên.",
+    ],
+  },
+  {
     title: "Document Q&A",
     type: ["Document search", "Tra cứu văn bản"],
     role: "Full-stack",

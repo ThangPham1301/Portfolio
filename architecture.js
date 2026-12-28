@@ -1,5 +1,25 @@
 // Each diagram follows one product interaction across three stages.
 const facets = {
+  "welfare-erp": {
+    work: [
+      ["Application review", "Rà soát hồ sơ"],
+      ["Batch confirmation", "Xác nhận chi theo đợt"],
+    ],
+    steps: [
+      [
+        "Finance staff open an approved batch. The form counts the payments that still need confirmation.",
+        "Cán bộ tài chính mở đợt đã được phê duyệt. Biểu mẫu đếm các khoản còn chờ xác nhận chi.",
+      ],
+      [
+        "The server checks the user's role and the batch status again before accepting the request.",
+        "Máy chủ kiểm tra lại vai trò của người dùng và trạng thái phê duyệt của đợt trước khi xử lý.",
+      ],
+      [
+        "Only pending records are updated. The interface reports the count and disables the action once the pending list is empty.",
+        "Hệ thống chỉ cập nhật các khoản đang chờ. Giao diện báo số khoản đã xác nhận và khóa thao tác khi danh sách chờ trống.",
+      ],
+    ],
+  },
   innoir: {
     work: [
       ["Mobile storefront", "Mua sắm trên di động"],
@@ -171,18 +191,18 @@ function renderSkills() {
       "React · Next.js · TypeScript · Flutter · Dart · React Native · Expo",
       0,
     ],
-    [1, "Backend", "FastAPI · Spring Boot · Django REST Framework · Express · Node.js", 1],
+    [1, "Backend", "FastAPI · Spring Boot · Django REST Framework · Frappe · Express · Node.js", 1],
     [
       2,
       t("Data & tools", "Dữ liệu và công cụ"),
-      "PostgreSQL · Supabase · MongoDB · ChromaDB · Git · Docker",
+      "PostgreSQL · MariaDB · Supabase · MongoDB · ChromaDB · Git · Docker",
       2,
     ],
   ];
   $("#capabilities").innerHTML = groups
     .map(
       ([ic, title, items, index]) =>
-        `<a href="${href(projects[index])}" class="capability">${symbol(ic)}<h3>${title}</h3><p>${items}</p><span>${projects[index].title} ${icon("arrow")}</span></a>`,
+        `<a href="${href(projects[index])}" class="capability">${symbol(ic)}<h3>${title}</h3><p>${items}</p><span>${projectName(projects[index])} ${icon("arrow")}</span></a>`,
     )
     .join("");
 }

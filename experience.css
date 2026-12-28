@@ -496,15 +496,18 @@ nav a:hover:after {
   --tone: #ffd098;
 }
 #detail.tone2 {
-  --tone: #a1cfff;
+  --tone: #82e4cf;
 }
 #detail.tone3 {
-  --tone: #71edb6;
+  --tone: #a1cfff;
 }
 #detail.tone4 {
-  --tone: #c8b5ff;
+  --tone: #71edb6;
 }
 #detail.tone5 {
+  --tone: #c8b5ff;
+}
+#detail.tone6 {
   --tone: #ffbc8b;
 }
 .study {
@@ -1598,6 +1601,11 @@ html.still {
   height: 100%;
   z-index: -2;
 }
+.overture.paused,
+.overture.paused:before,
+.overture.paused * {
+  animation-play-state: paused;
+}
 .overture:before {
   content: "";
   position: absolute;
@@ -1976,7 +1984,7 @@ main {
   inset: 0;
 }
 @media (min-width: 761px) {
-  #projects .project:is(.p0, .p1) {
+  #projects .project:is(.p0, .p1, .p2) {
     display: grid;
     grid-column: 1/-1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1984,29 +1992,29 @@ main {
   #projects .project.p1 .copy {
     order: -1;
   }
-  #projects :is(.p0, .p1) h3 {
+  #projects :is(.p0, .p1, .p2) h3 {
     font-size: clamp(34px, 3.4vw, 49px);
   }
-  #projects :is(.p0, .p1) .copy {
+  #projects :is(.p0, .p1, .p2) .copy {
     justify-content: center;
     padding: clamp(22px, 3vw, 44px);
   }
-  #projects :is(.p0, .p1) .demo {
+  #projects :is(.p0, .p1, .p2) .demo {
     border-bottom: 0;
   }
-  #projects .p0 .demo {
+  #projects :is(.p0, .p2) .demo {
     border-right: 1px solid var(--river-rim);
   }
   #projects .p1 .demo {
     border-left: 1px solid var(--river-rim);
   }
-  #projects .project:not(.p0, .p1) .demo {
+  #projects .project:not(.p0, .p1, .p2) .demo {
     min-height: 362px;
   }
-  #projects .project:not(.p0, .p1) .explore {
+  #projects .project:not(.p0, .p1, .p2) .explore {
     margin-top: auto;
   }
-  #projects .project:not(.p0, .p1) h3 {
+  #projects .project:not(.p0, .p1, .p2) h3 {
     font-size: clamp(26px, 2.2vw, 34px);
   }
 }

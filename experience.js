@@ -1,4 +1,4 @@
-// Persistent motion controls. Anchor visits and return trips skip the opening.
+// Motion controls and the three-second welcome on new visits.
 const doc = document.documentElement;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const precise = matchMedia("(hover:hover) and (pointer:fine)");
@@ -30,6 +30,11 @@ function labelEffects() {
   describe($("#to-top"), t("Back to top", "Về đầu trang"));
   describe($("#copy-mail"), t("Copy email address", "Sao chép địa chỉ email"));
   doc.classList.toggle("sunset", warm);
+  const mark = warm ? "assets/mark-sunset.svg" : "assets/mark.svg";
+  const logo = $(".brand img");
+  if (logo.getAttribute("src") !== mark) logo.src = mark;
+  const favicon = $('link[rel="icon"]');
+  if (favicon.getAttribute("href") !== mark + "?v=2") favicon.href = mark + "?v=2";
   if (!hero) return;
   hero.classList.toggle("warm", warm);
   $("#dusk").setAttribute("aria-pressed", warm);
@@ -84,12 +89,19 @@ function greet(replay = false) {
   if (!hero || still || opening) return;
   const url = new URL(location.href);
   const requested = url.searchParams.get("intro") === "1";
-  if (!replay && !requested && (location.hash || preference("hue-intro"))) return;
+  const navigation = performance.getEntriesByType("navigation")[0];
+  const internal = document.referrer && new URL(document.referrer).origin === location.origin;
+  if (
+    !replay &&
+    !requested &&
+    (navigation?.type === "back_forward" ||
+      (internal && location.hash && navigation?.type !== "reload"))
+  )
+    return;
   if (requested) {
     url.searchParams.delete("intro");
     history.replaceState(history.state, "", url);
   }
-  preference("hue-intro", "1");
   opening = document.createElement("div");
   opening.replay = replay;
   opening.className = "overture";
@@ -105,6 +117,7 @@ function greet(replay = false) {
     return;
   }
   opening.style.setProperty("--duration", introDuration + "ms");
+  opening.classList.add("paused");
   document.body.append(opening);
   for (const el of document.querySelectorAll("body>header,body>main,body>footer,body>a"))
     el.inert = true;
@@ -112,9 +125,10 @@ function greet(replay = false) {
   skip.onclick = finishOpening;
   if (replay) skip.focus({ preventScroll: true });
   autoDismiss = new AbortController();
-  const opts = { signal: autoDismiss.signal, passive: true };
-  addEventListener("wheel", finishOpening, opts);
-  addEventListener("touchmove", finishOpening, opts);
+  const opts = { signal: autoDismiss.signal };
+  const blockScroll = (event) => event.preventDefault();
+  for (const name of ["wheel", "touchmove"])
+    opening.addEventListener(name, blockScroll, { ...opts, passive: false });
   addEventListener("pagehide", finishOpening, opts);
   addEventListener(
     "keydown",
@@ -129,8 +143,10 @@ function greet(replay = false) {
     },
     { signal: autoDismiss.signal },
   );
-  function draw() {
-    const p = (performance.now() - started) / introDuration;
+  let started = 0,
+    elapsed = 0;
+  function draw(now) {
+    const p = (elapsed + Math.max(0, now - started)) / introDuration;
     if (!opening || p >= 1) {
       finishOpening();
       return;
@@ -147,9 +163,23 @@ function greet(replay = false) {
     Hue.opening(ctx, w, h, p);
     animation = requestAnimationFrame(draw);
   }
-  const started = performance.now();
-  expiry = setTimeout(finishOpening, introDuration);
-  animation = requestAnimationFrame(draw);
+  // A link may open in a background tab. Count only time the visitor can see.
+  function synchronize() {
+    cancelAnimationFrame(animation);
+    clearTimeout(expiry);
+    if (started) elapsed += performance.now() - started;
+    started = 0;
+    opening.classList.add("paused");
+    if (document.hidden) return;
+    animation = requestAnimationFrame(() => {
+      started = performance.now();
+      opening.classList.remove("paused");
+      expiry = setTimeout(finishOpening, Math.max(0, introDuration - elapsed));
+      draw(started);
+    });
+  }
+  document.addEventListener("visibilitychange", synchronize, opts);
+  synchronize();
 }
 if (hero) $("#replay").onclick = () => greet(true);
 
@@ -519,6 +549,7 @@ function mountPainting() {
 setMotion(still);
 onRender();
 greet();
+doc.classList.remove("preparing");
 if (hero) {
   scene($("#river"), river);
   mountPainting();
