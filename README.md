@@ -17,7 +17,7 @@ The introduction plays on new visits and reloads. It counts three seconds of vis
 The intro and the hero share the landscape in assets/hue.svg. Before starting the three-second clock, experience.js waits up to 1.6 seconds for the first paint, images and fonts. CSS keyframes pull the view back and reveal the portrait while the lights and floating lanterns on the river canvas keep moving. The lighting settles on the visitor’s saved setting before the text appears.
 
 - Edit the introduction and contact links in index.html. The default text is English. Vietnamese translations use data-vi.
-- Edit the skill cards and interactive project diagrams in architecture.js. The technology rail uses the icons in app.js.
+- Edit technical skill cards and interactive project diagrams in architecture.js. The technology rail uses the icons in app.js. The AI tools and soft skills are bilingual lists in index.html.
 - Edit project descriptions, contribution periods and technical decisions in projects.js. English comes first in each translation pair. Each project has a detail page at `project.html?project=<id>`. Public projects link to selected commits.
 - Edit the interactive previews in mockups.js. The examples run locally with sample data. The contact form opens an email draft in the visitor’s mail app.
 - Update layout and color tokens in style.css. The page transitions, scene controls and scroll effects are in experience.js and experience.css. Serve the site over HTTP or HTTPS to preview cross-document transitions in supporting browsers.
@@ -30,5 +30,6 @@ Publish this directory as a static site. Keep index.html in the repository root.
 
 - Original night illustration inspired by Huế and original monogram and T-shirt illustration.
 - Technology icons from [Devicon](https://github.com/devicons/devicon). The license is in assets/icons/LICENSE.txt.
+- Codex, Claude and OpenAI icons from [Lobe Icons](https://github.com/lobehub/lobe-icons) version 1.107.0. The license is in assets/icons/LICENSE-lobe.txt.
 - Product photo from [Gói Huế](https://github.com/ThangPham1301/TM-T/blob/663ecb95d231fbcba1f2538ad64ce3ab42eaae90/apps/web/public/images/heritage/photos/hero-studio.jpg).
 - Manrope and Lora variable fonts distributed via Fontsource. SIL Open Font License notices are in assets/fonts.

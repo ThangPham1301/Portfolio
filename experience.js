@@ -271,7 +271,7 @@ function onRender() {
   observer?.disconnect();
   if (observer && !still) {
     const blocks = document.querySelectorAll(
-      "#work>.vista,.project,#skills .title,.capability,.contact-layout>*,.study-block,.pager",
+      "#work>.vista,.project,#skills .title,.capability,.work-habits > section,.contact-layout>*,.study-block,.pager",
     );
     for (const el of blocks) {
       if (!el.classList.contains("reveal") && el.getBoundingClientRect().top > innerHeight * 0.96)
